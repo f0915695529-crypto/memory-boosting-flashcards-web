@@ -8223,12 +8223,13 @@ function updateCurrentDeckDisplay() {
     // 直接呼叫 getPhaseStatusDetails，讓它統一處理所有狀態（包含錯誤模式完成）
     const status = getPhaseStatusDetails(deck, cardCount);
     
-    // 4. 更新內容（與首頁課程卡使用完全相同的排版與顏色）
-    const nqInfo = (typeof getDeckNounQuizState === 'function') ? getDeckNounQuizState(deck) : { state: 'hidden' };
-    const nqLineHTML = (typeof buildUnifiedNounQuizPillHTML === 'function')
+    // 4. 更新內容（與首頁課程卡使用完全相同的排版與顏色；未加入練習時只顯示「未開始」）
+    const phaseStarted = (typeof isDeckPhaseStarted === 'function') ? isDeckPhaseStarted(deck) : (Number(deck.learningPhase || 0) > 0);
+    const nqInfo = (phaseStarted && typeof getDeckNounQuizState === 'function') ? getDeckNounQuizState(deck) : { state: 'hidden' };
+    const nqLineHTML = (phaseStarted && typeof buildUnifiedNounQuizPillHTML === 'function')
         ? buildUnifiedNounQuizPillHTML(nqInfo, true)
         : '';
-    const listenLineHTML = (typeof buildPhaseListenProgressHTML === 'function')
+    const listenLineHTML = (phaseStarted && typeof buildPhaseListenProgressHTML === 'function')
         ? buildPhaseListenProgressHTML(deck, true)
         : '';
     displayElement.innerHTML = status.label + nqLineHTML + listenLineHTML;
@@ -8436,13 +8437,14 @@ function renderDeckList() {
             
             <div class="mt-1 flex flex-wrap items-center gap-1.5">
                 ${(() => {
-                    const nqInfo = (typeof getDeckNounQuizState === 'function') ? getDeckNounQuizState(deck) : { state: 'hidden' };
+                    const phaseStarted = (typeof isDeckPhaseStarted === 'function') ? isDeckPhaseStarted(deck) : (Number(deck.learningPhase || 0) > 0);
+                    const nqInfo = (phaseStarted && typeof getDeckNounQuizState === 'function') ? getDeckNounQuizState(deck) : { state: 'hidden' };
                     const hasNq = nqInfo.state !== 'hidden';
                     if (!phaseStatusLabel && !hasNq) return '';
-                    const nqLine = (typeof buildUnifiedNounQuizPillHTML === 'function')
+                    const nqLine = (phaseStarted && typeof buildUnifiedNounQuizPillHTML === 'function')
                         ? buildUnifiedNounQuizPillHTML(nqInfo, false)
                         : '';
-                    const listenLine = (typeof buildPhaseListenProgressHTML === 'function')
+                    const listenLine = (phaseStarted && typeof buildPhaseListenProgressHTML === 'function')
                         ? buildPhaseListenProgressHTML(deck, false)
                         : '';
                     const hasExtra = !!(nqLine || listenLine);
@@ -20281,8 +20283,15 @@ function getDeckNounQuizState(deck) {
     return { state: 'info', count: extracted.items.length, score: showScore, text: `📝 快刷最佳 ${showScore}%` };
 }
 
+function isDeckPhaseStarted(deck) {
+    if (!deck) return false;
+    const isErrorMode = deck.isPracticeFilterLe5 === true;
+    const activePhase = isErrorMode ? Number(deck.errorLearningPhase || 0) : Number(deck.learningPhase || 0);
+    return activePhase > 0;
+}
+
 function buildPhaseListenProgressHTML(deck, isInner = true) {
-    if (!deck || typeof getDeckListenSummary !== 'function') return '';
+    if (!deck || !isDeckPhaseStarted(deck) || typeof getDeckListenSummary !== 'function') return '';
     const summary = getDeckListenSummary(deck);
     if (!summary || summary.totalCount <= 0) return '';
     const reqSec = (typeof getRequiredListenSeconds === 'function') ? getRequiredListenSeconds(deck) : REQUIRED_PHASE_LISTEN_SECONDS;
