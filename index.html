@@ -1118,6 +1118,12 @@
         html.dark-mode .app-brand-title {
             color: #93c5fd !important;
         }
+        .ex-zh-sub {
+            color: #64748b;
+        }
+        html.dark-mode .ex-zh-sub {
+            color: #cbd5e1 !important;
+        }
         html.dark-mode .home-act-settings {
             background-color: #334155 !important;
             color: #f1f5f9 !important;
@@ -6518,6 +6524,9 @@ async function handleCreateDeckFormSubmit(event) {
                     exampleSentence2: String(rawCard.exampleSentence2 || ''),
                     exampleSentence3: String(rawCard.exampleSentence3 || ''),
                     exampleSentence4: String(rawCard.exampleSentence4 || ''),
+                    exampleSentence2Zh: String(rawCard.exampleSentence2Zh || ''),
+                    exampleSentence3Zh: String(rawCard.exampleSentence3Zh || ''),
+                    exampleSentence4Zh: String(rawCard.exampleSentence4Zh || ''),
                     notes: String(rawCard.notes || ''),
                     notes2: String(rawCard.notes2 || ''),
                     phonetics: String(rawCard.phonetics || ''),
@@ -9477,11 +9486,11 @@ function renderCardList() {
         cardElement.classList.toggle('border-blue-400', isSelected);
         if (isBookmarked && !isSelected) cardElement.classList.add('border-yellow-500');
 
-        // 例句 HTML
+        // 例句 HTML（若有中文翻譯，乾淨顯示於英文例句下方；不影響純英文發音與挖空）
         const examplesHtml = ` 
-            ${card.exampleSentence2 ? `<p class="text-sm italic text-gray-500 mt-1 border-l-2 border-indigo-300 pl-2">例句 1: <span class="text-red-500">${card.exampleSentence2}</span></p>` : ''}
-            ${card.exampleSentence3 ? `<p class="text-sm italic text-gray-500 mt-1 border-l-2 border-purple-300 pl-2">例句 2: <span class="text-red-500">${card.exampleSentence3}</span></p>` : ''}
-            ${card.exampleSentence4 ? `<p class="text-sm italic text-gray-500 mt-1 border-l-2 border-teal-300 pl-2">例句 3: <span class="text-red-500">${card.exampleSentence4}</span></p>` : ''}
+            ${card.exampleSentence2 ? `<div class="mt-1 border-l-2 border-indigo-300 pl-2"><p class="text-sm italic text-gray-500">例句 1: <span class="text-red-500">${card.exampleSentence2}</span></p>${card.exampleSentence2Zh ? `<p class="ex-zh-sub text-xs text-slate-500 mt-0.5 not-italic leading-snug">${card.exampleSentence2Zh}</p>` : ''}</div>` : ''}
+            ${card.exampleSentence3 ? `<div class="mt-1 border-l-2 border-purple-300 pl-2"><p class="text-sm italic text-gray-500">例句 2: <span class="text-red-500">${card.exampleSentence3}</span></p>${card.exampleSentence3Zh ? `<p class="ex-zh-sub text-xs text-slate-500 mt-0.5 not-italic leading-snug">${card.exampleSentence3Zh}</p>` : ''}</div>` : ''}
+            ${card.exampleSentence4 ? `<div class="mt-1 border-l-2 border-teal-300 pl-2"><p class="text-sm italic text-gray-500">例句 3: <span class="text-red-500">${card.exampleSentence4}</span></p>${card.exampleSentence4Zh ? `<p class="ex-zh-sub text-xs text-slate-500 mt-0.5 not-italic leading-snug">${card.exampleSentence4Zh}</p>` : ''}</div>` : ''}
         `;
         
         // 筆記 HTML
@@ -11154,9 +11163,9 @@ function renderFlashcard() {
             </h2> 
             
             <div class="w-full space-y-4 text-left mb-6">
-                ${card.exampleSentence2 ? `<p class="example-sentence text-base italic text-gray-600 border-indigo-500 pl-4 border-l-4 py-1 bg-gray-50 rounded-r-lg">例句 1: <span class="text-red-500">${card.exampleSentence2}</span></p>` : ''}
-                ${card.exampleSentence3 ? `<p class="example-sentence text-base italic text-gray-600 border-purple-500 pl-4 border-l-4 py-1 bg-gray-50 rounded-r-lg">例句 2: <span class="text-red-500">${card.exampleSentence3}</span></p>` : ''}
-                ${card.exampleSentence4 ? `<p class="example-sentence text-base italic text-gray-600 border-teal-500 pl-4 border-l-4 py-1 bg-gray-50 rounded-r-lg">例句 3: <span class="text-red-500">${card.exampleSentence4}</span></p>` : ''}
+                ${card.exampleSentence2 ? `<div class="example-sentence border-indigo-500 pl-4 pr-3 border-l-4 py-1.5 bg-gray-50 rounded-r-lg"><p class="text-base italic text-gray-600">例句 1: <span class="text-red-500">${card.exampleSentence2}</span></p>${card.exampleSentence2Zh ? `<p class="ex-zh-sub text-sm text-slate-500 mt-0.5 not-italic">${card.exampleSentence2Zh}</p>` : ''}</div>` : ''}
+                ${card.exampleSentence3 ? `<div class="example-sentence border-purple-500 pl-4 pr-3 border-l-4 py-1.5 bg-gray-50 rounded-r-lg"><p class="text-base italic text-gray-600">例句 2: <span class="text-red-500">${card.exampleSentence3}</span></p>${card.exampleSentence3Zh ? `<p class="ex-zh-sub text-sm text-slate-500 mt-0.5 not-italic">${card.exampleSentence3Zh}</p>` : ''}</div>` : ''}
+                ${card.exampleSentence4 ? `<div class="example-sentence border-teal-500 pl-4 pr-3 border-l-4 py-1.5 bg-gray-50 rounded-r-lg"><p class="text-base italic text-gray-600">例句 3: <span class="text-red-500">${card.exampleSentence4}</span></p>${card.exampleSentence4Zh ? `<p class="ex-zh-sub text-sm text-slate-500 mt-0.5 not-italic">${card.exampleSentence4Zh}</p>` : ''}</div>` : ''}
             </div>
 
             <div class="w-full space-y-3">
