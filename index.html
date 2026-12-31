@@ -1024,6 +1024,14 @@
             border-color: #cbd5e1 !important;
             color: #4b5563 !important;
         }
+        /* 整合進階段狀態框的聽力練習進度條 */
+        html.dark-mode .phase-listen-track {
+            background-color: rgba(255, 255, 255, 0.16) !important;
+        }
+        html.dark-mode .phase-listen-label,
+        html.dark-mode .phase-listen-text {
+            color: #ffffff !important;
+        }
         html.dark-mode .nq-unified-pill.nq-state-skip {
             background-color: #334155 !important;
             border-color: #64748b !important;
@@ -1738,16 +1746,7 @@
         </div>
     </div>
 
-    <!-- 學習集連續播放計時器：直接顯示在卡片清單上方 -->
-    <div id="deckListenTimerBadge" class="mb-4 flex flex-col gap-1.5 bg-purple-50 border border-purple-200 rounded-xl px-4 py-2.5 shadow-sm">
-        <div class="flex items-center justify-between gap-3 text-sm font-medium">
-            <span id="deckListenTimerLabel" class="text-purple-700 whitespace-nowrap">⏱ 連續播放時間</span>
-            <span id="deckListenTimerText" class="font-mono font-bold text-purple-800 whitespace-nowrap">00:00 / 02:00</span>
-        </div>
-        <div id="deckListenTimerBarTrack" class="w-full h-2 bg-purple-200 rounded-full overflow-hidden">
-            <div id="deckListenTimerBar" class="h-full bg-purple-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
-        </div>
-    </div>
+
     <div id="cardListContainer" class="space-y-3">
         <p id="noCardsMessage" class="text-gray-500">這個課程還沒有卡片。</p>
     </div>
@@ -8120,10 +8119,13 @@ function updateCurrentDeckDisplay() {
     const nqLineHTML = (typeof buildUnifiedNounQuizPillHTML === 'function')
         ? buildUnifiedNounQuizPillHTML(nqInfo, true)
         : '';
-    displayElement.innerHTML = status.label + nqLineHTML;
+    const listenLineHTML = (typeof buildPhaseListenProgressHTML === 'function')
+        ? buildPhaseListenProgressHTML(deck, true)
+        : '';
+    displayElement.innerHTML = status.label + nqLineHTML + listenLineHTML;
 
     // 5. 更新樣式
-    const radiusClass = nqLineHTML ? 'rounded-2xl py-2' : 'rounded-full py-1';
+    const radiusClass = (nqLineHTML || listenLineHTML) ? 'rounded-2xl py-2' : 'rounded-full py-1';
     const baseClasses = `text-base font-medium px-3 ${radiusClass} border transition duration-200`;
     displayElement.className = `${baseClasses} ${status.colorClass}`;
 
@@ -8331,8 +8333,12 @@ function renderDeckList() {
                     const nqLine = (typeof buildUnifiedNounQuizPillHTML === 'function')
                         ? buildUnifiedNounQuizPillHTML(nqInfo, false)
                         : '';
-                    const radiusCls = (phaseStatusLabel && hasNq) ? 'rounded-2xl px-3 py-1.5' : 'rounded-full px-2.5 py-0.5';
-                    return `<div class="text-xs font-semibold ${radiusCls} border ${statusBadgeClass}">${phaseStatusLabel || ''}${nqLine}</div>`;
+                    const listenLine = (typeof buildPhaseListenProgressHTML === 'function')
+                        ? buildPhaseListenProgressHTML(deck, false)
+                        : '';
+                    const hasExtra = !!(nqLine || listenLine);
+                    const radiusCls = (phaseStatusLabel && hasExtra) ? 'rounded-2xl px-3 py-1.5' : 'rounded-full px-2.5 py-0.5';
+                    return `<div class="text-xs font-semibold ${radiusCls} border ${statusBadgeClass}">${phaseStatusLabel || ''}${nqLine}${listenLine}</div>`;
                 })()}
                 ${deck.trainingMode === 'intensive' ? `
                     <span class="deck-intensive-badge text-[11px] font-bold px-2 py-0.5 rounded-full border border-amber-300 bg-amber-50 text-amber-700 whitespace-nowrap">加強訓練</span>
@@ -11199,26 +11205,22 @@ function renderFlashcard() {
             const reqMin = Math.round(reqSec / 60);
             const summary = getDeckListenSummary(deck);
 
-            // A. 更新卡片清單上方總進度條 (#deckListenTimerBadge)
-            const deckBadge = document.getElementById('deckListenTimerBadge');
-            const deckLabel = document.getElementById('deckListenTimerLabel');
-            const deckText = document.getElementById('deckListenTimerText');
-            const deckBar = document.getElementById('deckListenTimerBar');
-            if (deckText && deckBar) {
+            // A. 即時更新整合進「階段狀態框」的聽力練習進度條 (#phaseListenWrap)
+            const phaseLabel = document.getElementById('phaseListenLabel');
+            const phaseText = document.getElementById('phaseListenText');
+            const phaseBar = document.getElementById('phaseListenBar');
+            if (phaseText && phaseBar) {
                 const pct = summary.totalCount > 0 ? Math.round((summary.doneCount / summary.totalCount) * 100) : 0;
-                deckText.textContent = `${summary.doneCount} / ${summary.totalCount} 張已聽滿`;
-                deckBar.style.width = `${pct}%`;
-                deckBar.classList.toggle('bg-emerald-500', summary.allDone && summary.totalCount > 0);
-                deckBar.classList.toggle('bg-purple-600', !(summary.allDone && summary.totalCount > 0));
-                if (deckLabel) {
-                    deckLabel.textContent = (summary.allDone && summary.totalCount > 0) ? `✅ 全部卡片已完成聽力練習 ${reqMin} 分鐘` : `🎧 每張卡聽力練習 ${reqMin} 分鐘`;
-                    deckLabel.className = (summary.allDone && summary.totalCount > 0) ? 'text-emerald-700 whitespace-nowrap' : 'text-purple-700 whitespace-nowrap';
-                }
-                if (deckBadge) {
-                    deckBadge.classList.toggle('bg-emerald-50', summary.allDone && summary.totalCount > 0);
-                    deckBadge.classList.toggle('border-emerald-300', summary.allDone && summary.totalCount > 0);
-                    deckBadge.classList.toggle('bg-purple-50', !(summary.allDone && summary.totalCount > 0));
-                    deckBadge.classList.toggle('border-purple-200', !(summary.allDone && summary.totalCount > 0));
+                const allDone = summary.allDone && summary.totalCount > 0;
+                phaseText.textContent = `${summary.doneCount} / ${summary.totalCount} 張已聽滿`;
+                phaseBar.style.width = `${pct}%`;
+                phaseBar.classList.toggle('bg-emerald-500', allDone);
+                phaseBar.classList.toggle('bg-purple-600', !allDone);
+                const textCls = allDone ? 'text-emerald-700' : 'text-purple-700';
+                phaseText.className = `phase-listen-text font-mono ${textCls} whitespace-nowrap`;
+                if (phaseLabel) {
+                    phaseLabel.textContent = allDone ? `✅ 聽力練習完成（${reqMin} 分鐘）` : `🎧 每張卡聽力練習 ${reqMin} 分鐘`;
+                    phaseLabel.className = `phase-listen-label ${textCls} whitespace-nowrap`;
                 }
             }
 
@@ -19950,6 +19952,34 @@ function getDeckNounQuizState(deck) {
     if (req) return { state: 'pending', count: extracted.items.length, score: lastThisPhase, text: lastThisPhase !== null ? `⏳ 快刷 ${lastThisPhase}% / 80%` : '⏳ 快刷未達標' };
     const showScore = best !== null ? best : last;
     return { state: 'info', count: extracted.items.length, score: showScore, text: `📝 快刷最佳 ${showScore}%` };
+}
+
+function buildPhaseListenProgressHTML(deck, isInner = true) {
+    if (!deck || typeof getDeckListenSummary !== 'function') return '';
+    const summary = getDeckListenSummary(deck);
+    if (!summary || summary.totalCount <= 0) return '';
+    const reqSec = (typeof getRequiredListenSeconds === 'function') ? getRequiredListenSeconds(deck) : REQUIRED_PHASE_LISTEN_SECONDS;
+    const reqMin = Math.round(reqSec / 60);
+    const pct = Math.round((summary.doneCount / summary.totalCount) * 100);
+    const allDone = summary.allDone && summary.totalCount > 0;
+    const labelTxt = allDone ? `✅ 聽力練習完成（${reqMin} 分鐘）` : `🎧 每張卡聽力練習 ${reqMin} 分鐘`;
+    const countTxt = `${summary.doneCount} / ${summary.totalCount} 張已聽滿`;
+    const barCls = allDone ? 'bg-emerald-500' : 'bg-purple-600';
+    const textCls = allDone ? 'text-emerald-700' : 'text-purple-700';
+    const idPrefix = isInner ? 'id="phaseListenWrap"' : '';
+    const lblId = isInner ? 'id="phaseListenLabel"' : '';
+    const cntId = isInner ? 'id="phaseListenText"' : '';
+    const barId = isInner ? 'id="phaseListenBar"' : '';
+    const mtCls = isInner ? 'mt-2 pt-2 border-t border-current/15' : 'mt-1.5 pt-1.5 border-t border-current/15';
+    return `<div ${idPrefix} class="${mtCls} space-y-1 text-[11px] font-bold">
+        <div class="flex items-center justify-between gap-2">
+            <span ${lblId} class="phase-listen-label ${textCls} whitespace-nowrap">${labelTxt}</span>
+            <span ${cntId} class="phase-listen-text font-mono ${textCls} whitespace-nowrap">${countTxt}</span>
+        </div>
+        <div class="phase-listen-track w-full h-1.5 bg-purple-200/75 rounded-full overflow-hidden">
+            <div ${barId} class="h-full ${barCls} rounded-full transition-all duration-300" style="width: ${pct}%;"></div>
+        </div>
+    </div>`;
 }
 
 function buildUnifiedNounQuizPillHTML(nqInfo, interactive = false) {
