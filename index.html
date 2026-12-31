@@ -24,6 +24,16 @@
     <script src="beginner_comm_w13.js"></script>
     <script src="beginner_comm_w14.js"></script>
     <script src="leo_y1_s01.js"></script>
+<script src="leo_y1_s02.js"></script>
+<script src="leo_y1_s03.js"></script>
+<script src="leo_y1_s04.js"></script>
+<script src="leo_y1_s05.js"></script>
+<script src="leo_y1_s06.js"></script>
+<script src="leo_y1_s07.js"></script>
+<script src="leo_y1_s08.js"></script>
+<script src="leo_y1_s09.js"></script>
+<script src="leo_y1_s10.js"></script>
+<script src="leo_y1_s11.js"></script>
     <script src="happy_day_001_025.js"></script>
     <script src="happy_day_026_050.js"></script>
     <script src="happy_day_051_075.js"></script>
@@ -460,6 +470,60 @@
             background-color: #3b82f6 !important;
             color: #ffffff !important;
             border-color: #60a5fa !important;
+        }
+        html.dark-mode #calendarModal > div {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark-mode #calendarTitle {
+            color: #f1f5f9 !important;
+        }
+        html.dark-mode #calendarMonthNav {
+            border-color: #334155 !important;
+        }
+        html.dark-mode #calendarMonthNav button {
+            color: #cbd5e1 !important;
+        }
+        html.dark-mode #calendarMonthNav button:hover {
+            background-color: #334155 !important;
+        }
+        html.dark-mode #selectedDateStats {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark-mode #selectedDateStats .tlog-surface {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark-mode #selectedDateStats .tlog-muted {
+            color: #94a3b8 !important;
+        }
+        html.dark-mode #trainingLogInput {
+            background-color: #0f172a !important;
+            border-color: #475569 !important;
+            color: #f1f5f9 !important;
+        }
+        html.dark-mode #calendarGrid .cal-empty-day {
+            color: #cbd5e1 !important;
+        }
+        html.dark-mode #calendarGrid .cal-empty-day:hover {
+            background-color: #334155 !important;
+        }
+        html.dark-mode #calendarGrid .bg-blue-100 {
+            background-color: rgba(30, 64, 175, 0.38) !important;
+            border-color: #3b82f6 !important;
+            color: #93c5fd !important;
+        }
+        html.dark-mode #calendarGrid .bg-green-100 {
+            background-color: rgba(6, 95, 70, 0.42) !important;
+            border-color: #10b981 !important;
+            color: #6ee7b7 !important;
+        }
+        html.dark-mode #selectedDateStats .border-gray-100 {
+            border-color: #334155 !important;
         }
         html.dark-mode #ttsVoiceSelect,
         html.dark-mode #ttsVoiceSelect2 {
@@ -3260,7 +3324,7 @@
                 </button>
             </div>
             <div id="coursePanel-abroad" class="space-y-2.5 hidden">
-                <div class="text-xs font-semibold text-gray-500 px-1">《Leo 的留學第一年》美加日常對話劇・每集 8 句對話 + 4 句替換（F/G 附延伸唸讀）＋ 每 5 集 1 個核心名詞實戰複習集</div>
+                <div class="text-xs font-semibold text-gray-500 px-1">《Leo 的留學第一年》全 11 季完結・165 集對話劇 ＋ 33 個核心名詞實戰複習集（共 198 學習集＝2,640 張）</div>
                 <button type="button" onclick="importSelectedCourse('leo_y1_s01')" class="w-full text-left bg-white hover:bg-sky-50 hover:border-sky-400 border border-gray-200 rounded-xl p-3.5 shadow-sm hover:shadow transition-all flex items-start gap-3">
                     <div class="p-2 bg-sky-100 text-sky-700 rounded-lg flex-shrink-0">
                         <span class="text-xl leading-none">✈️</span>
@@ -3271,7 +3335,106 @@
                         <div class="text-[11px] text-sky-700 font-mono mt-1">leo_y1_s01.json</div>
                     </div>
                 </button>
-                <div class="text-[11px] text-gray-400 px-1 pt-1">後續第 2–11 季（Ep.16–165：房租網路、超市數學、銀行、校園、打工送外賣、電腦遊戲 YouTube、美劇新聞 AI、自駕與結業）確認第 1 季風格後依序加入。</div>
+                <button type="button" onclick="importSelectedCourse('leo_y1_s02')" class="w-full text-left bg-white hover:bg-indigo-50 hover:border-indigo-400 border border-gray-200 rounded-xl p-3.5 shadow-sm hover:shadow transition-all flex items-start gap-3">
+                    <div class="p-2 bg-indigo-100 text-indigo-700 rounded-lg flex-shrink-0">
+                        <span class="text-xl leading-none">🏠</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-gray-800 text-sm sm:text-base">第 2 季｜安頓新家</div>
+                        <div class="text-xs text-gray-500 mt-0.5">8 月底：簽租約與押金、初見 Maya、繳房租分水電、申裝網路設 Wi-Fi、Marketplace 買二手書桌與量尺寸、洗衣公約・Ep.16–30 ＋ Rev.1–3（18 學習集＝240 張）</div>
+                        <div class="text-[11px] text-indigo-700 font-mono mt-1">leo_y1_s02.json</div>
+                    </div>
+                </button>
+                <button type="button" onclick="importSelectedCourse('leo_y1_s03')" class="w-full text-left bg-white hover:bg-emerald-50 hover:border-emerald-400 border border-gray-200 rounded-xl p-3.5 shadow-sm hover:shadow transition-all flex items-start gap-3">
+                    <div class="p-2 bg-emerald-100 text-emerald-700 rounded-lg flex-shrink-0">
+                        <span class="text-xl leading-none">🛒</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-gray-800 text-sm sm:text-base">第 3 季｜採買與辦卡理財</div>
+                        <div class="text-xs text-gray-500 mt-0.5">9 月初：郊外大賣場買生活用品、折扣單價分數算術、自助結帳退貨、銀行開戶 ATM 國際匯款、交通卡與美加理髮・Ep.31–45 ＋ Rev.1–3（18 學習集＝240 張）</div>
+                        <div class="text-[11px] text-emerald-700 font-mono mt-1">leo_y1_s03.json</div>
+                    </div>
+                </button>
+                <button type="button" onclick="importSelectedCourse('leo_y1_s04')" class="w-full text-left bg-white hover:bg-blue-50 hover:border-blue-400 border border-gray-200 rounded-xl p-3.5 shadow-sm hover:shadow transition-all flex items-start gap-3">
+                    <div class="p-2 bg-blue-100 text-blue-700 rounded-lg flex-shrink-0">
+                        <span class="text-xl leading-none">🎓</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-gray-800 text-sm sm:text-base">第 4 季｜開學迎新與課堂</div>
+                        <div class="text-xs text-gray-500 mt-0.5">9 月中：國際處報到、學生證與 SSN、加退選課買二手課本、認識 Ryan、圖書館列印、Office Hour、小組報告與期中考・Ep.46–60 ＋ Rev.1–3（18 學習集＝240 張）</div>
+                        <div class="text-[11px] text-blue-700 font-mono mt-1">leo_y1_s04.json</div>
+                    </div>
+                </button>
+                <button type="button" onclick="importSelectedCourse('leo_y1_s05')" class="w-full text-left bg-white hover:bg-amber-50 hover:border-amber-400 border border-gray-200 rounded-xl p-3.5 shadow-sm hover:shadow transition-all flex items-start gap-3">
+                    <div class="p-2 bg-amber-100 text-amber-700 rounded-lg flex-shrink-0">
+                        <span class="text-xl leading-none">☕</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-gray-800 text-sm sm:text-base">第 5 季｜社交日常與聊台灣</div>
+                        <div class="text-xs text-gray-500 mt-0.5">10 月：市區咖啡早午餐分帳、郊外同學家作客、買外套配眼鏡、認識 Chloe 聊台灣夜市珍奶與節日、室友噪音溝通和好・Ep.61–75 ＋ Rev.1–3（18 學習集＝240 張）</div>
+                        <div class="text-[11px] text-amber-700 font-mono mt-1">leo_y1_s05.json</div>
+                    </div>
+                </button>
+                <button type="button" onclick="importSelectedCourse('leo_y1_s06')" class="w-full text-left bg-white hover:bg-violet-50 hover:border-violet-400 border border-gray-200 rounded-xl p-3.5 shadow-sm hover:shadow transition-all flex items-start gap-3">
+                    <div class="p-2 bg-violet-100 text-violet-700 rounded-lg flex-shrink-0">
+                        <span class="text-xl leading-none">🎮</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-gray-800 text-sm sm:text-base">第 6 季｜換新電腦・遊戲・YouTube</div>
+                        <div class="text-xs text-gray-500 mt-0.5">11 月初：挑選筆電螢幕鍵盤、網速報修換數據機、主機與 Discord 連線排位、披薩夜聊 YouTube 頻道與 Podcast・Ep.76–90 ＋ Rev.1–3（18 學習集＝240 張）</div>
+                        <div class="text-[11px] text-violet-700 font-mono mt-1">leo_y1_s06.json</div>
+                    </div>
+                </button>
+                <button type="button" onclick="importSelectedCourse('leo_y1_s07')" class="w-full text-left bg-white hover:bg-rose-50 hover:border-rose-400 border border-gray-200 rounded-xl p-3.5 shadow-sm hover:shadow transition-all flex items-start gap-3">
+                    <div class="p-2 bg-rose-100 text-rose-700 rounded-lg flex-shrink-0">
+                        <span class="text-xl leading-none">📺</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-gray-800 text-sm sm:text-base">第 7 季｜美劇・新聞・AI 與冬季過節</div>
+                        <div class="text-xs text-gray-500 mt-0.5">11 月底–12 月：挑美劇開字幕防劇透、聊物價與社區新聞查證、AI 筆記規範與工作影響、感恩節黑五聖誕交換禮物・Ep.91–105 ＋ Rev.1–3（18 學習集＝240 張）</div>
+                        <div class="text-[11px] text-rose-700 font-mono mt-1">leo_y1_s07.json</div>
+                    </div>
+                </button>
+                <button type="button" onclick="importSelectedCourse('leo_y1_s08')" class="w-full text-left bg-white hover:bg-orange-50 hover:border-orange-400 border border-gray-200 rounded-xl p-3.5 shadow-sm hover:shadow transition-all flex items-start gap-3">
+                    <div class="p-2 bg-orange-100 text-orange-700 rounded-lg flex-shrink-0">
+                        <span class="text-xl leading-none">🛵</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-gray-800 text-sm sm:text-base">第 8 季｜打工與送外賣</div>
+                        <div class="text-xs text-gray-500 mt-0.5">1 月：咖啡廳面試排班、跑外送取餐核對、保溫袋、門禁密碼、放門口拍照、缺貨改地址、雨天停車與小費評分・Ep.106–120 ＋ Rev.1–3（18 學習集＝240 張）</div>
+                        <div class="text-[11px] text-orange-700 font-mono mt-1">leo_y1_s08.json</div>
+                    </div>
+                </button>
+                <button type="button" onclick="importSelectedCourse('leo_y1_s09')" class="w-full text-left bg-white hover:bg-teal-50 hover:border-teal-400 border border-gray-200 rounded-xl p-3.5 shadow-sm hover:shadow transition-all flex items-start gap-3">
+                    <div class="p-2 bg-teal-100 text-teal-700 rounded-lg flex-shrink-0">
+                        <span class="text-xl leading-none">🚗</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-gray-800 text-sm sm:text-base">第 9 季｜考駕照買二手車與亂流</div>
+                        <div class="text-xs text-gray-500 mt-0.5">2 月：DMV 考照練車、買二手車加油換機油、診所看病藥局牙醫保險理賠、信用卡凍結退貨、反鎖門外與停電・Ep.121–135 ＋ Rev.1–3（18 學習集＝240 張）</div>
+                        <div class="text-[11px] text-teal-700 font-mono mt-1">leo_y1_s09.json</div>
+                    </div>
+                </button>
+                <button type="button" onclick="importSelectedCourse('leo_y1_s10')" class="w-full text-left bg-white hover:bg-cyan-50 hover:border-cyan-400 border border-gray-200 rounded-xl p-3.5 shadow-sm hover:shadow transition-all flex items-start gap-3">
+                    <div class="p-2 bg-cyan-100 text-cyan-700 rounded-lg flex-shrink-0">
+                        <span class="text-xl leading-none">🏕️</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-gray-800 text-sm sm:text-base">第 10 季｜春假自駕公路旅行</div>
+                        <div class="text-xs text-gray-500 mt-0.5">3 月：算里程分油錢訂房、鄉下沒訊號、景觀公路餐廳、國家公園登山露營、海邊合照、改行程與失物招領・Ep.136–150 ＋ Rev.1–3（18 學習集＝240 張）</div>
+                        <div class="text-[11px] text-cyan-700 font-mono mt-1">leo_y1_s10.json</div>
+                    </div>
+                </button>
+                <button type="button" onclick="importSelectedCourse('leo_y1_s11')" class="w-full text-left bg-white hover:bg-yellow-50 hover:border-yellow-400 border border-gray-200 rounded-xl p-3.5 shadow-sm hover:shadow transition-all flex items-start gap-3">
+                    <div class="p-2 bg-yellow-100 text-yellow-700 rounded-lg flex-shrink-0">
+                        <span class="text-xl leading-none">🎉</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-gray-800 text-sm sm:text-base">第 11 季｜報稅續約與大結局</div>
+                        <div class="text-xs text-gray-500 mt-0.5">4–5 月：I-20 簽章與 W-2 報稅、續約漲租討論、賣二手家具點交、還數據機、健身房、期末發表歡送派對與返台重聚約定・Ep.151–165 ＋ Rev.1–3（18 學習集＝240 張）</div>
+                        <div class="text-[11px] text-yellow-700 font-mono mt-1">leo_y1_s11.json</div>
+                    </div>
+                </button>
             </div>
             <div id="coursePanel-elementary" class="space-y-3">
                 <div class="text-xs font-semibold text-gray-500 px-1">國小・10 張 / 天（共 1,000 張）</div>
@@ -4126,25 +4289,51 @@ function getSafeTodayString(dateInput) {
     return `${year}/${month}/${day}`;
 }
 
+function getLocalIsoDate(dateInput) {
+    const d = dateInput ? new Date(dateInput) : new Date();
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
 // 覆寫舊的 getTodayString 以防萬一
 window.getTodayString = getSafeTodayString;
-/**
- * 核心功能：偵測日期是否變更
- */
-function checkDateChange() {
-    const currentDate = new Date().toDateString();
-    
-    if (currentDate !== lastCheckedDate) {
-        console.log("📅 偵測到日期變更，正在刷新日曆與紀錄...");
-        lastCheckedDate = currentDate;
+window.getLocalIsoDate = getLocalIsoDate;
 
-        // 🚀 執行重新載入
-        // 使用 reload 是最保險的做法，能確保所有 SRS 演算法與日曆邏輯重新初始化
-        location.reload(); 
-        
-        // 或者，如果您不想整個頁面刷新，可以只呼叫您的渲染函式：
-        // renderCalendar();
-        // renderTodayStats();
+let __midnightRolloverRunning = false;
+/**
+ * 核心功能：偵測日期是否變更（安全跨日封存，不再直接 reload 導致遺失最後幾秒紀錄）
+ */
+async function checkDateChange() {
+    const currentDate = new Date().toDateString();
+    if (currentDate === lastCheckedDate || __midnightRolloverRunning) return;
+
+    __midnightRolloverRunning = true;
+    console.log("📅 偵測到日期變更，先安全存檔再執行跨日結算...");
+    lastCheckedDate = currentDate;
+
+    try {
+        if (typeof __flushListenElapsed === 'function') __flushListenElapsed(true);
+        if (typeof saveData === 'function') await saveData();
+        if (typeof todayStudySeconds !== 'undefined') {
+            await localforage.setItem(LS_STUDY_TIME_KEY, todayStudySeconds);
+        }
+        if (typeof initDailyStats === 'function') await initDailyStats();
+        if (typeof initStudyTimer === 'function') await initStudyTimer();
+        if (typeof refreshStudyUI === 'function') refreshStudyUI();
+        if (typeof renderDeckList === 'function') renderDeckList();
+        const calModal = document.getElementById('calendarModal');
+        if (calModal && !calModal.classList.contains('hidden') && typeof renderCalendar === 'function') {
+            renderCalendar(currentCalendarDate);
+        }
+        if (typeof showToast === 'function') {
+            showToast('🌙 已跨過零點，昨日學習紀錄已安全封存至歷史日曆！', 'info');
+        }
+    } catch (e) {
+        console.error('❌ 跨日結算失敗:', e);
+    } finally {
+        __midnightRolloverRunning = false;
     }
 }
 
@@ -4341,29 +4530,37 @@ async function updateHistoryLog() {
         }
     }
 
-    // 3. 準備今日數據
-    const currentStats = window.dailyStudyStats || { newCount: 0, oldCount: 0 };
-    
+    // 3. 準備今日數據（防止跨日競態把昨日數據寫進今日）
+    const currentStats = window.dailyStudyStats || { date: todayStr, newCount: 0, oldCount: 0 };
+    if (currentStats.date && currentStats.date !== todayStr) {
+        console.warn(`⚠️ [History] 偵測到 dailyStudyStats 日期(${currentStats.date}) != 今日(${todayStr})，先略過寫入避免覆蓋。`);
+        return;
+    }
+
     // 優化：優先使用全域變數，若無則嘗試從物件中獲取，防止學習時間遺漏
     let currentSeconds = 0;
     if (typeof todayStudySeconds !== 'undefined') {
-        currentSeconds = todayStudySeconds;
-    } else if (currentStats.studyTime) {
-        currentSeconds = currentStats.studyTime;
+        currentSeconds = Math.max(todayStudySeconds || 0, currentStats.studyTime || 0, currentStats.studySeconds || 0);
+    } else {
+        currentSeconds = Math.max(currentStats.studyTime || 0, currentStats.studySeconds || 0);
     }
 
+    const existingIndex = window.studyHistory.findIndex(h => h.date === todayStr);
+    const oldEntry = (existingIndex !== -1 && window.studyHistory[existingIndex]) ? window.studyHistory[existingIndex] : {};
+
+    // Keep-Max 防護：避免頁面剛重載尚未讀完秒數/次數時把今日紀錄覆蓋回 0
     const todayData = {
+        ...oldEntry,
         date: todayStr,
-        new: currentStats.newCount || 0,
-        old: currentStats.oldCount || 0,
-        studySeconds: currentSeconds
+        new: Math.max(currentStats.newCount || 0, oldEntry.new || 0),
+        old: Math.max(currentStats.oldCount || 0, oldEntry.old || 0),
+        studySeconds: Math.max(currentSeconds, oldEntry.studySeconds || 0)
     };
 
     // 4. 更新或新增今日紀錄
-    const existingIndex = window.studyHistory.findIndex(h => h.date === todayStr);
     if (existingIndex !== -1) {
         window.studyHistory[existingIndex] = todayData;
-    } else {
+    } else if (todayData.new > 0 || todayData.old > 0 || todayData.studySeconds > 0) {
         window.studyHistory.push(todayData);
     }
     
@@ -5109,7 +5306,7 @@ function openPhaseModal(deckId) {
         
         if (completionTimestamp) {
             const date = new Date(completionTimestamp);
-            const formattedDate = date.toISOString().split('T')[0]; 
+            const formattedDate = (typeof getLocalIsoDate === 'function') ? getLocalIsoDate(date) : date.toISOString().split('T')[0]; 
             dateInput.value = formattedDate;
             dateInput.disabled = true;
             dateInput.classList.add('bg-gray-100', 'cursor-default'); 
@@ -5300,7 +5497,7 @@ async function handlePhaseAdvance(isManualTrigger = false) {
         } else {
             deck.learningPhase = 1;
             deck.nextScheduledPhaseDate = null; 
-            deck.lastPracticeDate = new Date().toISOString().split('T')[0]; 
+            deck.lastPracticeDate = (typeof getLocalIsoDate === 'function') ? getLocalIsoDate() : new Date().toISOString().split('T')[0]; 
             console.log("正常模式：準備進入第一階段...");
         }
 
@@ -5542,7 +5739,7 @@ async function updatePhaseCompletion(deckId) {
     
     // 獲取當前完成時間 (精確到毫秒)
     let completionTimestamp = Date.now(); 
-    let completionDate = new Date(completionTimestamp).toISOString().split('T')[0]; // YYYY-MM-DD
+    let completionDate = (typeof getLocalIsoDate === 'function') ? getLocalIsoDate(completionTimestamp) : new Date(completionTimestamp).toISOString().split('T')[0]; // YYYY-MM-DD
     
     // 1. 處理日期輸入（如果用戶在模態框中修改了日期，則使用用戶輸入）
     const dateInput = document.getElementById(`phaseDate-${phaseKey}`);
@@ -5610,6 +5807,9 @@ async function updatePhaseCompletion(deckId) {
     
     // 門檻提高 3 (此處僅為標註)
     console.log(`課程 ${deck.title} 完成 ${PHASE_NAMES[currentPhase]}，門檻提高 3，進入 ${PHASE_NAMES[deck.learningPhase]}`);
+    if (typeof addAutoTrainingLog === 'function') {
+        addAutoTrainingLog('phase', `階段晉級`, `${deck.title}：${PHASE_NAMES[currentPhase] || ('第' + currentPhase + '階段')} → ${PHASE_NAMES[deck.learningPhase] || ('第' + deck.learningPhase + '階段')}`).catch(() => {});
+    }
 }
 
 
@@ -7644,6 +7844,9 @@ async function advanceNormalLearningPhase(deck, allowViewChange = true) {
                 deck.nextScheduledPhaseDate = scheduleTime;
             }
             console.log(`[自動推進] P${currentPhase}->P${nextPhase}，休息 ${delayDays} 天。`);
+            if (typeof addAutoTrainingLog === 'function') {
+                addAutoTrainingLog('phase', isErrorMode ? '錯題階段晉級' : '階段自動晉級', `${deck.title}：P${currentPhase} → P${nextPhase}`).catch(() => {});
+            }
         } else {
             // 已全數完成 (僅清除當前模式的排程，不影響另一模式)
             if (isErrorMode) {
@@ -10997,6 +11200,9 @@ function renderFlashcard() {
                     if (prev < reqSec && next >= reqSec) {
                         forceSave = true;
                         if (typeof showToast === 'function') showToast(`🎉 此張卡片已聽滿 ${reqMin} 分鐘！`, 'success');
+                        if (typeof addAutoTrainingLog === 'function') {
+                            addAutoTrainingLog('listen', `聽滿 ${reqMin} 分鐘`, `${deck.title}｜${(activeCard.term || '').slice(0, 38)}`).catch(() => {});
+                        }
                     }
                 }
                 updateListenTimerUI();
@@ -12033,12 +12239,13 @@ async function initDailyStats() {
         if (savedStats && savedStats.date && savedStats.date !== todayStr) {
             console.log(`🌙 執行跨日結算: 資料庫[${savedStats.date}] -> 今天[${todayStr}]`);
 
-            // 🚀 STEP A: 讀取昨日累積秒數 (累積在 LS_STUDY_TIME_KEY 或 savedStats 裡)
-            let lastDaySeconds = await localforage.getItem(LS_STUDY_TIME_KEY) || 0;
-            // 防呆：如果 savedStats 裡也有 studySeconds，取較大者 (視你的資料結構而定)
-            if (savedStats.studySeconds && savedStats.studySeconds > lastDaySeconds) {
-                lastDaySeconds = savedStats.studySeconds;
-            }
+            // 🚀 STEP A: 讀取昨日累積秒數 (同時檢查 LS_STUDY_TIME_KEY / studySeconds / studyTime 取最大值)
+            let lastDaySeconds = parseInt(await localforage.getItem(LS_STUDY_TIME_KEY), 10) || 0;
+            lastDaySeconds = Math.max(
+                lastDaySeconds,
+                parseInt(savedStats.studySeconds, 10) || 0,
+                parseInt(savedStats.studyTime, 10) || 0
+            );
 
             // 🚀 STEP B: 封存「昨日」數據到歷史紀錄
             if (savedStats.newCount > 0 || savedStats.oldCount > 0 || lastDaySeconds > 0) {
@@ -12046,20 +12253,17 @@ async function initDailyStats() {
                 if (!Array.isArray(window.studyHistory)) window.studyHistory = [];
 
                 const existingIndex = window.studyHistory.findIndex(h => h.date === savedStats.date);
+                const oldEntry = (existingIndex !== -1 && window.studyHistory[existingIndex]) ? window.studyHistory[existingIndex] : {};
                 
                 const historyEntry = {
+                    ...oldEntry,
                     date: savedStats.date,
-                    new: savedStats.newCount || 0,
-                    old: savedStats.oldCount || 0,
-                    studySeconds: lastDaySeconds
+                    new: Math.max(savedStats.newCount || 0, oldEntry.new || 0),
+                    old: Math.max(savedStats.oldCount || 0, oldEntry.old || 0),
+                    studySeconds: Math.max(lastDaySeconds, oldEntry.studySeconds || 0)
                 };
 
-                // 防止覆蓋邏輯 (Keep Max)
                 if (existingIndex !== -1) {
-                    const oldEntry = window.studyHistory[existingIndex];
-                    historyEntry.new = Math.max(historyEntry.new, oldEntry.new || 0);
-                    historyEntry.old = Math.max(historyEntry.old, oldEntry.old || 0);
-                    historyEntry.studySeconds = Math.max(historyEntry.studySeconds, oldEntry.studySeconds || 0);
                     window.studyHistory[existingIndex] = historyEntry;
                 } else {
                     window.studyHistory.push(historyEntry);
@@ -12101,8 +12305,9 @@ async function initDailyStats() {
                 newCardIdsAtStartOfDay: (typeof getInitialNewCardIds === 'function') ? getInitialNewCardIds() : []
             };
             
-            // 4. 設定秒數
+            // 4. 設定秒數與計時器日期
             await localforage.setItem(LS_STUDY_TIME_KEY, initialSeconds);
+            await localforage.setItem(LS_LAST_DATE_KEY, todayStr);
             if (typeof todayStudySeconds !== 'undefined') todayStudySeconds = initialSeconds;
 
             // 5. 存檔
@@ -12262,13 +12467,18 @@ async function recordCardCompletion(cardId, wasNew) {
     const todayStr = getToday();
 
     if (!window.dailyStudyStats || window.dailyStudyStats.date !== todayStr) {
-        window.dailyStudyStats = {
-            date: todayStr,
-            newCount: 0,
-            oldCount: 0,
-            completedIds: [],
-            studyTime: window.dailyStudyStats?.studyTime || 0
-        };
+        if (typeof initDailyStats === 'function') {
+            await initDailyStats();
+        }
+        if (!window.dailyStudyStats || window.dailyStudyStats.date !== todayStr) {
+            window.dailyStudyStats = {
+                date: todayStr,
+                newCount: 0,
+                oldCount: 0,
+                completedIds: [],
+                studyTime: 0
+            };
+        }
     }
 
     // 2. 防止今日重複計分 (如果 ID 已經在清單裡，就跳過)
@@ -12345,6 +12555,11 @@ async function recordCardCompletion(cardId, wasNew) {
     // 6. 記錄 ID 並寫入資料庫
     window.dailyStudyStats.completedIds.push(cardIdStr);
     await localforage.setItem('dailyStudyStats', window.dailyStudyStats);
+
+    // 6.5 自動寫入當日訓練日誌（依課程彙整避免洗版）
+    if (typeof recordCardTrainingLog === 'function') {
+        recordCardTrainingLog(deck ? deck.title : '未分類課程', wasNew).catch(() => {});
+    }
 
     // 7. 更新 UI 介面
     if (typeof updateHistoryLog === 'function') updateHistoryLog();
@@ -12443,15 +12658,137 @@ function renderDailyStatsUI() {
 // 🗓️ 1. 歷史紀錄視窗 (日曆)
 // ==========================================
 
+// ==========================================
+// 📓 訓練日誌（隨學習歷史日曆保存，跨零點獨立不遺失）
+// ==========================================
+const TRAINING_LOGS_KEY = 'mbf_training_logs_v1';
+window.trainingLogs = window.trainingLogs || {};
+let __selectedCalendarDateKey = '';
+
+function escapeLogHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+}
+
+function getLocalTimeHHMM() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+async function loadTrainingLogs() {
+    try {
+        if (window.__mbfStorageHealthPromise) await window.__mbfStorageHealthPromise;
+        const saved = await localforage.getItem(TRAINING_LOGS_KEY);
+        window.trainingLogs = (saved && typeof saved === 'object' && !Array.isArray(saved)) ? saved : {};
+    } catch (e) {
+        console.warn('載入訓練日誌失敗:', e);
+        if (!window.trainingLogs || typeof window.trainingLogs !== 'object') window.trainingLogs = {};
+    }
+    return window.trainingLogs;
+}
+
+async function saveTrainingLogs() {
+    try {
+        await localforage.setItem(TRAINING_LOGS_KEY, window.trainingLogs || {});
+    } catch (e) {
+        console.warn('儲存訓練日誌失敗:', e);
+    }
+}
+
+async function addAutoTrainingLog(type, title, detail) {
+    if (!window.trainingLogs || typeof window.trainingLogs !== 'object') await loadTrainingLogs();
+    const dateKey = (typeof getTodayString === 'function') ? getTodayString() : getSafeTodayString();
+    if (!Array.isArray(window.trainingLogs[dateKey])) window.trainingLogs[dateKey] = [];
+    window.trainingLogs[dateKey].push({
+        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        time: getLocalTimeHHMM(),
+        type,
+        title: String(title || ''),
+        detail: String(detail || ''),
+        manual: false
+    });
+    // 單日最多保留 80 筆自動日誌，避免異常大量累積
+    if (window.trainingLogs[dateKey].length > 80) {
+        const manuals = window.trainingLogs[dateKey].filter(x => x.manual);
+        const autos = window.trainingLogs[dateKey].filter(x => !x.manual).slice(-60);
+        window.trainingLogs[dateKey] = [...autos, ...manuals].sort((a, b) => String(a.time).localeCompare(String(b.time)));
+    }
+    await saveTrainingLogs();
+}
+
+async function recordCardTrainingLog(deckTitle, wasNew) {
+    if (!window.trainingLogs || typeof window.trainingLogs !== 'object') await loadTrainingLogs();
+    const dateKey = (typeof getTodayString === 'function') ? getTodayString() : getSafeTodayString();
+    if (!Array.isArray(window.trainingLogs[dateKey])) window.trainingLogs[dateKey] = [];
+    const safeDeck = String(deckTitle || '未分類課程');
+    let entry = window.trainingLogs[dateKey].find(x => x.type === 'card' && x.deckTitle === safeDeck && !x.manual);
+    if (!entry) {
+        entry = {
+            id: 'card_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            time: getLocalTimeHHMM(),
+            type: 'card',
+            deckTitle: safeDeck,
+            newCount: 0,
+            oldCount: 0,
+            title: '拼寫達標',
+            detail: '',
+            manual: false
+        };
+        window.trainingLogs[dateKey].push(entry);
+    }
+    entry.time = getLocalTimeHHMM();
+    if (wasNew) entry.newCount = (entry.newCount || 0) + 1;
+    else entry.oldCount = (entry.oldCount || 0) + 1;
+    entry.detail = `${safeDeck}（新 ${entry.newCount}／舊 ${entry.oldCount}）`;
+    await saveTrainingLogs();
+}
+
+async function addManualTrainingLogEntry(targetDateKey) {
+    const input = document.getElementById('trainingLogInput');
+    if (!input) return;
+    const text = input.value.trim();
+    if (!text) return;
+    const dateKey = targetDateKey || __selectedCalendarDateKey || getSafeTodayString();
+    if (!window.trainingLogs || typeof window.trainingLogs !== 'object') await loadTrainingLogs();
+    if (!Array.isArray(window.trainingLogs[dateKey])) window.trainingLogs[dateKey] = [];
+    window.trainingLogs[dateKey].push({
+        id: 'manual_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        time: getLocalTimeHHMM(),
+        type: 'manual',
+        title: '訓練筆記',
+        detail: text,
+        manual: true
+    });
+    input.value = '';
+    await saveTrainingLogs();
+    renderCalendar(currentCalendarDate);
+    showDateStats(dateKey);
+    if (typeof showToast === 'function') showToast('已新增訓練日誌', 'success');
+}
+
+async function deleteTrainingLogEntry(dateKey, entryId) {
+    if (!window.trainingLogs || !Array.isArray(window.trainingLogs[dateKey])) return;
+    window.trainingLogs[dateKey] = window.trainingLogs[dateKey].filter(x => x.id !== entryId);
+    if (window.trainingLogs[dateKey].length === 0) delete window.trainingLogs[dateKey];
+    await saveTrainingLogs();
+    renderCalendar(currentCalendarDate);
+    showDateStats(dateKey);
+}
+
 // 開啟日曆視窗
-function openCalendarModal() {
-    updateHistoryLog(); 
+async function openCalendarModal() {
+    updateHistoryLog();
+    await loadTrainingLogs();
     let modal = document.getElementById('calendarModal');
     if (!modal) {
         createCalendarModalDOM(); // 這裡會建立 HTML
         modal = document.getElementById('calendarModal');
     }
+    const todayStr = getSafeTodayString();
+    if (!__selectedCalendarDateKey) __selectedCalendarDateKey = todayStr;
     renderCalendar(currentCalendarDate);
+    showDateStats(__selectedCalendarDateKey);
     modal.classList.remove('hidden');
 }
 
@@ -12463,10 +12800,10 @@ function closeCalendarModal() {
 // 動態建立日曆的 HTML 結構 (解決 createCalendarModalDOM is not defined)
 function createCalendarModalDOM() {
     const modalHTML = `
-        <div id="calendarModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900 bg-opacity-60 hidden backdrop-blur-sm transition-opacity">
-            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl mx-4 overflow-hidden border border-gray-200">
+        <div id="calendarModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900 bg-opacity-60 hidden backdrop-blur-sm transition-opacity p-3">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-hidden border border-gray-200 flex flex-col">
                 
-                <div class="bg-blue-600 p-4 flex justify-between items-center text-white">
+                <div class="bg-blue-600 p-4 flex justify-between items-center text-white flex-shrink-0">
                     <div class="flex items-center gap-2">
                         <h3 class="text-lg font-bold flex items-center gap-2">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
@@ -12487,27 +12824,34 @@ function createCalendarModalDOM() {
                     </button>
                 </div>
 
-                <div class="p-4 flex justify-between items-center border-b border-gray-100">
-                    <button onclick="changeMonth(-1)" class="p-2 hover:bg-gray-100 rounded-lg text-gray-600"> < </button>
-                    <span id="calendarTitle" class="text-lg font-bold text-gray-800"></span>
-                    <button onclick="changeMonth(1)" class="p-2 hover:bg-gray-100 rounded-lg text-gray-600"> > </button>
-                </div>
-
-                <div class="p-4 pb-2">
-                    <div class="grid grid-cols-7 text-center mb-2">
-                        <div class="text-xs font-bold text-red-500">日</div>
-                        <div class="text-xs font-bold text-gray-500">一</div>
-                        <div class="text-xs font-bold text-gray-500">二</div>
-                        <div class="text-xs font-bold text-gray-500">三</div>
-                        <div class="text-xs font-bold text-gray-500">四</div>
-                        <div class="text-xs font-bold text-gray-500">五</div>
-                        <div class="text-xs font-bold text-green-500">六</div>
+                <div class="overflow-y-auto flex-1">
+                    <div id="calendarMonthNav" class="p-3.5 flex justify-between items-center border-b border-gray-100">
+                        <button onclick="changeMonth(-1)" class="p-2 hover:bg-gray-100 rounded-lg text-gray-600"> < </button>
+                        <span id="calendarTitle" class="text-lg font-bold text-gray-800"></span>
+                        <button onclick="changeMonth(1)" class="p-2 hover:bg-gray-100 rounded-lg text-gray-600"> > </button>
                     </div>
-                    <div id="calendarGrid" class="grid grid-cols-7 gap-1 text-center"></div>
-                </div>
 
-                <div id="selectedDateStats" class="bg-gray-50 p-5 border-t border-gray-100 min-h-[120px] flex items-center justify-center">
-                    <span class="text-gray-400 text-sm italic">點擊日期查看詳細數據</span>
+                    <div class="p-3.5 pb-2">
+                        <div class="grid grid-cols-7 text-center mb-1.5">
+                            <div class="text-xs font-bold text-red-500">日</div>
+                            <div class="text-xs font-bold text-gray-500">一</div>
+                            <div class="text-xs font-bold text-gray-500">二</div>
+                            <div class="text-xs font-bold text-gray-500">三</div>
+                            <div class="text-xs font-bold text-gray-500">四</div>
+                            <div class="text-xs font-bold text-gray-500">五</div>
+                            <div class="text-xs font-bold text-green-500">六</div>
+                        </div>
+                        <div id="calendarGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+                        <div class="mt-2 flex flex-wrap items-center justify-end gap-3 text-[10px] text-gray-400">
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-400 inline-block"></span>有紀錄</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-green-400 inline-block"></span>排程達標</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-500 inline-block"></span>有日誌</span>
+                        </div>
+                    </div>
+
+                    <div id="selectedDateStats" class="bg-gray-50 p-4 border-t border-gray-100 min-h-[160px]">
+                        <span class="text-gray-400 text-sm italic">點擊日期查看詳細數據與訓練日誌</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -12606,21 +12950,20 @@ function renderCalendar() {
         // 呼叫上方的輔助函數
         const isScheduleAllDone = isAllSchedulesCheckedForDate(dateKey);
 
+        const hasLogs = !!(window.trainingLogs && Array.isArray(window.trainingLogs[dateKey]) && window.trainingLogs[dateKey].length > 0);
+
         // --- 🎨 設定樣式 ---
-        let className = "aspect-square flex items-center justify-center rounded-lg cursor-pointer transition-all duration-200 text-sm border ";
+        let className = "relative aspect-square flex flex-col items-center justify-center rounded-lg cursor-pointer transition-all duration-200 text-sm border ";
 
         if (isScheduleAllDone) {
-            // ✅ 排程全達成：優先顯示綠色 (覆蓋藍色)
             className += "bg-green-100 text-green-700 font-bold border-green-300 hover:bg-green-200 shadow-sm";
         } else if (hasRecord) {
-            // 📘 只有學習紀錄：顯示藍色
             className += "bg-blue-100 text-blue-700 font-bold border-blue-200 hover:bg-blue-200";
         } else {
-            // ⬜ 無紀錄：灰色
-            className += "text-gray-600 border-transparent hover:bg-gray-100";
+            className += "cal-empty-day text-gray-600 border-transparent hover:bg-gray-100";
         }
 
-        // 標記「今天」 (額外加個明顯的外框)
+        // 標記「今天」
         if (dateKey === todayStr) {
             if (isScheduleAllDone) {
                  className += " ring-2 ring-green-500 ring-offset-1";
@@ -12628,18 +12971,18 @@ function renderCalendar() {
                  className += " ring-2 ring-blue-500 ring-offset-1";
             }
         }
+        if (dateKey === __selectedCalendarDateKey) {
+            className += " ring-4 ring-blue-300 ring-opacity-50";
+        }
 
         cell.className = className;
-        cell.textContent = day;
+        cell.innerHTML = `<span>${day}</span>${hasLogs ? '<span class="w-1.5 h-1.5 rounded-full bg-purple-500 absolute bottom-1"></span>' : ''}`;
 
         // 綁定點擊事件
         cell.onclick = () => {
-            // 移除其他人的選中狀態
-            Array.from(grid.children).forEach(c => c.classList.remove('ring-4', 'ring-opacity-50'));
-            // 加上選中圈圈 (這裡改用 ring-4 避免跟今天的 ring-2 衝突)
+            __selectedCalendarDateKey = dateKey;
+            Array.from(grid.children).forEach(c => c.classList.remove('ring-4', 'ring-blue-300', 'ring-opacity-50'));
             cell.classList.add('ring-4', 'ring-blue-300', 'ring-opacity-50');
-            
-            // 顯示下方詳細數據
             if (typeof showDateStats === 'function') showDateStats(dateKey);
         };
 
@@ -12688,43 +13031,87 @@ function showDateStats(dateKey) {
     }
     const total = n + o;
 
+    __selectedCalendarDateKey = dateKey;
+    const logs = (window.trainingLogs && Array.isArray(window.trainingLogs[dateKey])) ? window.trainingLogs[dateKey] : [];
+    const typeStyle = {
+        card:   { icon: '✍️', cls: 'bg-blue-100 text-blue-700' },
+        quiz:   { icon: '📝', cls: 'bg-emerald-100 text-emerald-700' },
+        phase:  { icon: '🏆', cls: 'bg-amber-100 text-amber-700' },
+        listen: { icon: '🎧', cls: 'bg-purple-100 text-purple-700' },
+        manual: { icon: '📓', cls: 'bg-sky-100 text-sky-700' }
+    };
+    const logsHtml = logs.length > 0
+        ? logs.map(item => {
+            const st = typeStyle[item.type] || typeStyle.manual;
+            return `
+                <div class="tlog-surface flex items-start justify-between gap-2 p-2.5 rounded-lg bg-white border border-gray-200 text-xs">
+                    <div class="flex items-start gap-2 min-w-0 flex-1">
+                        <span class="px-1.5 py-0.5 rounded font-bold whitespace-nowrap ${st.cls}">${st.icon} ${escapeLogHtml(item.title)}</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="break-words leading-relaxed">${escapeLogHtml(item.detail)}</div>
+                            <div class="tlog-muted text-[10px] text-gray-400 font-mono mt-0.5">${escapeLogHtml(item.time || '')}</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="deleteTrainingLogEntry('${dateKey}', '${escapeLogHtml(item.id)}')" class="tlog-muted text-gray-400 hover:text-red-500 font-bold px-1 leading-none flex-shrink-0" title="刪除此筆日誌">&times;</button>
+                </div>
+            `;
+        }).join('')
+        : `<div class="tlog-muted text-xs text-gray-400 text-center py-3 italic">這一天尚無訓練日誌（練習會自動記錄，也能在下方手動補充心得）</div>`;
+
     // --- 2. 輸出最終 HTML ---
     statsEl.innerHTML = `
-    <div class="w-full">
-        <div class="mb-4 p-3 rounded-lg border border-gray-200 flex items-center">
-            <div class="w-1 h-4 bg-blue-500 rounded-full mr-2"></div>
-            <span class="text-gray-800 font-bold text-sm">${dateKey} 學習紀錄</span>
+    <div class="w-full space-y-4">
+        <div class="tlog-surface p-3 rounded-xl bg-white border border-gray-200">
+            <div class="mb-3 flex items-center">
+                <div class="w-1 h-4 bg-blue-500 rounded-full mr-2"></div>
+                <span class="font-bold text-sm">${dateKey} 學習紀錄</span>
+            </div>
+            <div class="flex items-end w-full justify-between gap-2 sm:gap-6 border-t border-gray-100 pt-3">
+                <div class="flex flex-col items-end pr-3 border-r border-gray-100 min-w-[82px]">
+                    <span class="text-lg font-bold leading-none font-mono">
+                        ${typeof formatStudyTime === 'function' ? formatStudyTime(timeSeconds) : '00:00'}
+                    </span>
+                    <span class="tlog-muted text-[10px] text-gray-400 font-medium mt-1.5 whitespace-nowrap">練習時間</span>
+                </div>
+
+                <div class="flex flex-col items-end pr-2 min-w-[58px]">
+                    <span class="text-2xl font-black text-blue-600 leading-none">${total}</span>
+                    <span class="tlog-muted text-[10px] text-gray-400 font-medium mt-1.5 whitespace-nowrap">練習總數</span>
+                </div>
+
+                <div class="flex flex-col space-y-1.5 min-w-[104px] self-center">
+                    <div class="flex items-center justify-between bg-green-50 px-2.5 py-1 rounded-lg border border-green-100">
+                        <div class="flex items-center gap-1.5">
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                            <span class="text-[11px] text-gray-600 font-medium">新卡</span>
+                        </div>
+                        <span class="text-xs font-bold text-green-700">${n}</span>
+                    </div>
+                    <div class="flex items-center justify-between bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-100">
+                        <div class="flex items-center gap-1.5">
+                            <div class="w-1.5 h-1.5 rounded-full bg-orange-500"></div>
+                            <span class="text-[11px] text-gray-600 font-medium">舊卡</span>
+                        </div>
+                        <span class="text-xs font-bold text-orange-700">${o}</span>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="flex items-end w-full justify-between gap-2 sm:gap-8 border-t border-gray-100 pt-5 mt-1">
-            <div class="flex flex-col items-end pr-4 border-r border-gray-100 min-w-[100px]">
-                <span class="text-xl font-bold text-gray-700 leading-none font-mono">
-                    ${typeof formatStudyTime === 'function' ? formatStudyTime(timeSeconds) : '00:00'}
-                </span>
-                <span class="text-[10px] text-gray-400 font-medium mt-2 whitespace-nowrap">練習時間</span>
-            </div>
 
-            <div class="flex flex-col items-end pr-4 min-w-[70px]">
-                <span class="text-3xl font-black text-blue-600 leading-none">${total}</span>
-                <span class="text-[10px] text-gray-400 font-medium mt-2 whitespace-nowrap">練習總數</span>
-            </div>
-
-            <div class="hidden sm:block w-px h-10 bg-gray-100 self-center"></div>
-
-            <div class="flex flex-col space-y-2 min-w-[120px] self-center">
-                <div class="flex items-center justify-between bg-green-50 px-3 py-1.5 rounded-lg border border-green-100">
-                    <div class="flex items-center gap-1.5">
-                        <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
-                        <span class="text-xs text-gray-600 font-medium">新卡</span>
-                    </div>
-                    <span class="text-xs font-bold text-green-700">${n}</span>
+        <div class="space-y-2">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-sm font-bold">📓 訓練日誌</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700">${logs.length} 筆</span>
                 </div>
-                <div class="flex items-center justify-between bg-orange-50 px-3 py-1.5 rounded-lg border border-orange-100">
-                    <div class="flex items-center gap-1.5">
-                        <div class="w-1.5 h-1.5 rounded-full bg-orange-500"></div>
-                        <span class="text-xs text-gray-600 font-medium">舊卡</span>
-                    </div>
-                    <span class="text-xs font-bold text-orange-700">${o}</span>
-                </div>
+                <span class="tlog-muted text-[10px] text-gray-400">跨零點永久保留</span>
+            </div>
+            <div class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
+                ${logsHtml}
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+                <input type="text" id="trainingLogInput" placeholder="新增 ${dateKey} 的訓練心得或明日計畫…" onkeydown="if(event.key==='Enter'){event.preventDefault();addManualTrainingLogEntry('${dateKey}');}" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs text-gray-700 focus:ring-2 focus:ring-purple-400 outline-none">
+                <button type="button" onclick="addManualTrainingLogEntry('${dateKey}')" class="flex-shrink-0 px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition whitespace-nowrap">新增</button>
             </div>
         </div>
     </div>
@@ -15251,12 +15638,15 @@ async function coreAppInitialization() {
             renderDeckList();
         }
 
-        // 2. 初始化計時器
-        await initStudyTimer();
-
-        // 3. 每日統計
+        // 2. 先執行每日統計與跨日封存（確保昨日秒數在計時器歸零前已寫入 studyHistory）
         if (typeof initDailyStats === 'function') {
             try { await initDailyStats(); } catch (e) {}
+        }
+
+        // 3. 初始化計時器與訓練日誌
+        await initStudyTimer();
+        if (typeof loadTrainingLogs === 'function') {
+            try { await loadTrainingLogs(); } catch (e) {}
         }
 
         // 4. 事件監聽
@@ -16508,6 +16898,7 @@ async function executeMainAction() {
                 allCards: allCards,
                 studyHistory: window.studyHistory || [],       // 新增
                 dailyStudyStats: window.dailyStudyStats || {}, // 新增
+                trainingLogs: window.trainingLogs || {},       // 新增訓練日誌
                 meta: { title: rawTitle, date: new Date().toISOString() },
                 version: 2.1 // 升級版本號
             };
@@ -17839,11 +18230,111 @@ window.AVAILABLE_COURSES = [
     {
         key: 'leo_y1_s01',
         category: 'abroad',
-        title: 'Leo 的留學第一年｜第 1 季（Ep.01–15）',
+        title: 'Leo 的留學第一年｜第 1 季｜出發與落地（Ep.01–15）',
         fileName: 'leo_y1_s01.json',
-        description: '出發與落地（美加日常對話劇）・15 集＋3 個核心名詞實戰複習集（共 240 張）',
+        description: '8 月下旬：打包、報到托運、安檢轉機、海關、辦 SIM 卡與換匯、叫車進市區與郊外、拿鑰匙報平安・15 集＋3 個核心名詞實戰複習集（共 240 張）',
         getFallbackData: () => (window.LEO_Y1_S01_COURSE && Array.isArray(window.LEO_Y1_S01_COURSE.decks))
             ? JSON.parse(JSON.stringify(window.LEO_Y1_S01_COURSE))
+            : null
+    },
+    {
+        key: 'leo_y1_s02',
+        category: 'abroad',
+        title: 'Leo 的留學第一年｜第 2 季｜安頓新家（Ep.16–30）',
+        fileName: 'leo_y1_s02.json',
+        description: '8 月底：簽租約與押金、初見 Maya、繳房租分水電、申裝網路設 Wi-Fi、Marketplace 買二手書桌與量尺寸、洗衣公約・15 集＋3 個核心名詞實戰複習集（共 240 張）',
+        getFallbackData: () => (window.LEO_Y1_S02_COURSE && Array.isArray(window.LEO_Y1_S02_COURSE.decks))
+            ? JSON.parse(JSON.stringify(window.LEO_Y1_S02_COURSE))
+            : null
+    },
+    {
+        key: 'leo_y1_s03',
+        category: 'abroad',
+        title: 'Leo 的留學第一年｜第 3 季｜採買與辦卡理財（Ep.31–45）',
+        fileName: 'leo_y1_s03.json',
+        description: '9 月初：郊外大賣場買生活用品、折扣單價分數算術、自助結帳退貨、銀行開戶 ATM 國際匯款、交通卡與美加理髮・15 集＋3 個核心名詞實戰複習集（共 240 張）',
+        getFallbackData: () => (window.LEO_Y1_S03_COURSE && Array.isArray(window.LEO_Y1_S03_COURSE.decks))
+            ? JSON.parse(JSON.stringify(window.LEO_Y1_S03_COURSE))
+            : null
+    },
+    {
+        key: 'leo_y1_s04',
+        category: 'abroad',
+        title: 'Leo 的留學第一年｜第 4 季｜開學迎新與課堂（Ep.46–60）',
+        fileName: 'leo_y1_s04.json',
+        description: '9 月中：國際處報到、學生證與 SSN、加退選課買二手課本、認識 Ryan、圖書館列印、Office Hour、小組報告與期中考・15 集＋3 個核心名詞實戰複習集（共 240 張）',
+        getFallbackData: () => (window.LEO_Y1_S04_COURSE && Array.isArray(window.LEO_Y1_S04_COURSE.decks))
+            ? JSON.parse(JSON.stringify(window.LEO_Y1_S04_COURSE))
+            : null
+    },
+    {
+        key: 'leo_y1_s05',
+        category: 'abroad',
+        title: 'Leo 的留學第一年｜第 5 季｜社交日常與聊台灣（Ep.61–75）',
+        fileName: 'leo_y1_s05.json',
+        description: '10 月：市區咖啡早午餐分帳、郊外同學家作客、買外套配眼鏡、認識 Chloe 聊台灣夜市珍奶與節日、室友噪音溝通和好・15 集＋3 個核心名詞實戰複習集（共 240 張）',
+        getFallbackData: () => (window.LEO_Y1_S05_COURSE && Array.isArray(window.LEO_Y1_S05_COURSE.decks))
+            ? JSON.parse(JSON.stringify(window.LEO_Y1_S05_COURSE))
+            : null
+    },
+    {
+        key: 'leo_y1_s06',
+        category: 'abroad',
+        title: 'Leo 的留學第一年｜第 6 季｜換新電腦・遊戲・YouTube（Ep.76–90）',
+        fileName: 'leo_y1_s06.json',
+        description: '11 月初：挑選筆電螢幕鍵盤、網速報修換數據機、主機與 Discord 連線排位、披薩夜聊 YouTube 頻道與 Podcast・15 集＋3 個核心名詞實戰複習集（共 240 張）',
+        getFallbackData: () => (window.LEO_Y1_S06_COURSE && Array.isArray(window.LEO_Y1_S06_COURSE.decks))
+            ? JSON.parse(JSON.stringify(window.LEO_Y1_S06_COURSE))
+            : null
+    },
+    {
+        key: 'leo_y1_s07',
+        category: 'abroad',
+        title: 'Leo 的留學第一年｜第 7 季｜美劇・新聞・AI 與冬季過節（Ep.91–105）',
+        fileName: 'leo_y1_s07.json',
+        description: '11 月底–12 月：挑美劇開字幕防劇透、聊物價與社區新聞查證、AI 筆記規範與工作影響、感恩節黑五聖誕交換禮物・15 集＋3 個核心名詞實戰複習集（共 240 張）',
+        getFallbackData: () => (window.LEO_Y1_S07_COURSE && Array.isArray(window.LEO_Y1_S07_COURSE.decks))
+            ? JSON.parse(JSON.stringify(window.LEO_Y1_S07_COURSE))
+            : null
+    },
+    {
+        key: 'leo_y1_s08',
+        category: 'abroad',
+        title: 'Leo 的留學第一年｜第 8 季｜打工與送外賣（Ep.106–120）',
+        fileName: 'leo_y1_s08.json',
+        description: '1 月：咖啡廳面試排班、跑外送取餐核對、保溫袋、門禁密碼、放門口拍照、缺貨改地址、雨天停車與小費評分・15 集＋3 個核心名詞實戰複習集（共 240 張）',
+        getFallbackData: () => (window.LEO_Y1_S08_COURSE && Array.isArray(window.LEO_Y1_S08_COURSE.decks))
+            ? JSON.parse(JSON.stringify(window.LEO_Y1_S08_COURSE))
+            : null
+    },
+    {
+        key: 'leo_y1_s09',
+        category: 'abroad',
+        title: 'Leo 的留學第一年｜第 9 季｜考駕照買二手車與亂流（Ep.121–135）',
+        fileName: 'leo_y1_s09.json',
+        description: '2 月：DMV 考照練車、買二手車加油換機油、診所看病藥局牙醫保險理賠、信用卡凍結退貨、反鎖門外與停電・15 集＋3 個核心名詞實戰複習集（共 240 張）',
+        getFallbackData: () => (window.LEO_Y1_S09_COURSE && Array.isArray(window.LEO_Y1_S09_COURSE.decks))
+            ? JSON.parse(JSON.stringify(window.LEO_Y1_S09_COURSE))
+            : null
+    },
+    {
+        key: 'leo_y1_s10',
+        category: 'abroad',
+        title: 'Leo 的留學第一年｜第 10 季｜春假自駕公路旅行（Ep.136–150）',
+        fileName: 'leo_y1_s10.json',
+        description: '3 月：算里程分油錢訂房、鄉下沒訊號、景觀公路餐廳、國家公園登山露營、海邊合照、改行程與失物招領・15 集＋3 個核心名詞實戰複習集（共 240 張）',
+        getFallbackData: () => (window.LEO_Y1_S10_COURSE && Array.isArray(window.LEO_Y1_S10_COURSE.decks))
+            ? JSON.parse(JSON.stringify(window.LEO_Y1_S10_COURSE))
+            : null
+    },
+    {
+        key: 'leo_y1_s11',
+        category: 'abroad',
+        title: 'Leo 的留學第一年｜第 11 季｜報稅續約與大結局（Ep.151–165）',
+        fileName: 'leo_y1_s11.json',
+        description: '4–5 月：I-20 簽章與 W-2 報稅、續約漲租討論、賣二手家具點交、還數據機、健身房、期末發表歡送派對與返台重聚約定・15 集＋3 個核心名詞實戰複習集（共 240 張）',
+        getFallbackData: () => (window.LEO_Y1_S11_COURSE && Array.isArray(window.LEO_Y1_S11_COURSE.decks))
+            ? JSON.parse(JSON.stringify(window.LEO_Y1_S11_COURSE))
             : null
     },
     {
@@ -19610,6 +20101,10 @@ async function __nqShowSummary() {
 
     const deck = (__nqState.deckId && Array.isArray(decks)) ? decks.find(d => d.id === __nqState.deckId) : null;
     if (deck) {
+        if (typeof addAutoTrainingLog === 'function') {
+            const modeLabel = (__nqState.mode === 'cloze') ? '句型挖空' : '中英快刷';
+            addAutoTrainingLog('quiz', `名詞${modeLabel} ${pct}%`, `${deck.title}（答對 ${__nqState.correct} / ${total} 題）`).catch(() => {});
+        }
         const curPhase = Number(deck.learningPhase || 0);
         deck.nounQuizLastScore = pct;
         deck.nounQuizLastPhase = curPhase;
