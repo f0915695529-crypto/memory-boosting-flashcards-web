@@ -471,6 +471,49 @@
             color: #ffffff !important;
             border-color: #60a5fa !important;
         }
+        /* 拼寫／口說加強除錯標籤夜間模式 */
+        html.dark-mode .diff-summary-box {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark-mode .diff-word-ok { color: #34d399 !important; }
+        html.dark-mode .diff-word-wrong {
+            background-color: rgba(185, 28, 28, 0.35) !important;
+            border-color: #f87171 !important;
+            color: #fecaca !important;
+        }
+        html.dark-mode .diff-word-missing {
+            background-color: rgba(146, 64, 14, 0.35) !important;
+            border-color: #fbbf24 !important;
+            color: #fde68a !important;
+        }
+        html.dark-mode .diff-word-extra {
+            color: #fca5a5 !important;
+        }
+        html.dark-mode .diff-char-bad {
+            background-color: rgba(220, 38, 38, 0.55) !important;
+            color: #ffffff !important;
+        }
+        html.dark-mode .diff-char-miss {
+            background-color: rgba(16, 185, 129, 0.4) !important;
+            color: #d1fae5 !important;
+        }
+        html.dark-mode #pronunciationModal > div {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+        }
+        html.dark-mode #pronounceDefinitionText {
+            color: #f8fafc !important;
+        }
+        html.dark-mode #pronounceCardContainer:hover {
+            background-color: #0f172a !important;
+        }
+        html.dark-mode .oral-diag-box {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
         /* 升級版拼寫練習與閃卡練習夜間模式 */
         html.dark-mode #spellCardShell {
             background-color: #1e293b !important;
@@ -14130,167 +14173,258 @@ function executeCordovaRecognition() {
         options
     );
 }
-// 3. 共用的結果比對邏輯 (整合 Web 和 Native 的結果)
+// === 共用除錯工具：HTML 跳脫 + 字元／字詞 LCS 對齊 + 縮寫展開 ===
+function __escapeDiffHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+}
+
+function __normWordForDiff(w) {
+    return String(w || '')
+        .toLowerCase()
+        .replace(/[‘’]/g, "'")
+        .replace(/[^a-z0-9']/g, '')
+        .replace(/^'+|'+$/g, '');
+}
+
+function __expandContractionsForSpeech(str) {
+    return String(str || '')
+        .toLowerCase()
+        .replace(/[‘’]/g, "'")
+        .replace(/\bi'm\b/g, 'i am')
+        .replace(/\byou're\b/g, 'you are')
+        .replace(/\bwe're\b/g, 'we are')
+        .replace(/\bthey're\b/g, 'they are')
+        .replace(/\bhe's\b/g, 'he is')
+        .replace(/\bshe's\b/g, 'she is')
+        .replace(/\bit's\b/g, 'it is')
+        .replace(/\bthat's\b/g, 'that is')
+        .replace(/\bthere's\b/g, 'there is')
+        .replace(/\bwhat's\b/g, 'what is')
+        .replace(/\bcan't\b/g, 'can not')
+        .replace(/\bwon't\b/g, 'will not')
+        .replace(/\bdon't\b/g, 'do not')
+        .replace(/\bdoesn't\b/g, 'does not')
+        .replace(/\bdidn't\b/g, 'did not')
+        .replace(/\bisn't\b/g, 'is not')
+        .replace(/\baren't\b/g, 'are not')
+        .replace(/\bwasn't\b/g, 'was not')
+        .replace(/\bweren't\b/g, 'were not')
+        .replace(/\bi'll\b/g, 'i will')
+        .replace(/\bi've\b/g, 'i have')
+        .replace(/\bi'd\b/g, 'i would');
+}
+
+function __lcsWordAlign(userWords, correctWords) {
+    const m = userWords.length;
+    const n = correctWords.length;
+    const uNorm = userWords.map(__normWordForDiff);
+    const cNorm = correctWords.map(__normWordForDiff);
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+            if (uNorm[i] && uNorm[i] === cNorm[j]) dp[i][j] = 1 + dp[i + 1][j + 1];
+            else dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+    }
+    const ops = [];
+    let i = 0, j = 0;
+    while (i < m && j < n) {
+        if (uNorm[i] && uNorm[i] === cNorm[j]) {
+            ops.push({ type: 'ok', u: userWords[i], c: correctWords[j] });
+            i++; j++;
+        } else if (dp[i + 1][j] > dp[i][j + 1]) {
+            ops.push({ type: 'extra', u: userWords[i], c: '' });
+            i++;
+        } else if (dp[i][j + 1] > dp[i + 1][j]) {
+            ops.push({ type: 'missing', u: '', c: correctWords[j] });
+            j++;
+        } else {
+            // 對齊相同位置上的替換字（例如拼錯 / 念偏）
+            ops.push({ type: 'sub', u: userWords[i], c: correctWords[j] });
+            i++; j++;
+        }
+    }
+    while (i < m) { ops.push({ type: 'extra', u: userWords[i++], c: '' }); }
+    while (j < n) { ops.push({ type: 'missing', u: '', c: correctWords[j++] }); }
+
+    // 合併相鄰 extra + missing 為 sub（若相似度夠高，更直覺顯示「你打/念成 X → 應為 Y」）
+    const merged = [];
+    for (let k = 0; k < ops.length; k++) {
+        const cur = ops[k];
+        const nxt = ops[k + 1];
+        if (nxt && ((cur.type === 'extra' && nxt.type === 'missing') || (cur.type === 'missing' && nxt.type === 'extra'))) {
+            const uW = cur.type === 'extra' ? cur.u : nxt.u;
+            const cW = cur.type === 'missing' ? cur.c : nxt.c;
+            merged.push({ type: 'sub', u: uW, c: cW });
+            k++;
+        } else {
+            merged.push(cur);
+        }
+    }
+    return merged;
+}
+
+function __charDiffWordHtml(userWord, correctWord) {
+    const u = String(userWord || '');
+    const c = String(correctWord || '');
+    const ul = u.toLowerCase();
+    const cl = c.toLowerCase();
+    const m = ul.length, n = cl.length;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+            dp[i][j] = (ul[i] === cl[j]) ? (1 + dp[i + 1][j + 1]) : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+    }
+    let userHtml = '';
+    let corrHtml = '';
+    let i = 0, j = 0;
+    while (i < m && j < n) {
+        if (ul[i] === cl[j]) {
+            userHtml += __escapeDiffHtml(u[i]);
+            corrHtml += __escapeDiffHtml(c[j]);
+            i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+            userHtml += `<span class="diff-char-bad bg-red-200 text-red-900 rounded px-0.5 underline">${__escapeDiffHtml(u[i])}</span>`;
+            i++;
+        } else {
+            corrHtml += `<span class="diff-char-miss bg-emerald-200 text-emerald-900 rounded px-0.5 font-extrabold">${__escapeDiffHtml(c[j])}</span>`;
+            j++;
+        }
+    }
+    while (i < m) { userHtml += `<span class="diff-char-bad bg-red-200 text-red-900 rounded px-0.5 underline">${__escapeDiffHtml(u[i++])}</span>`; }
+    while (j < n) { corrHtml += `<span class="diff-char-miss bg-emerald-200 text-emerald-900 rounded px-0.5 font-extrabold">${__escapeDiffHtml(c[j++])}</span>`; }
+    return { userHtml, corrHtml };
+}
+
+function replayCurrentPronunciationTarget() {
+    if (typeof currentPronunciationCard !== 'undefined' && currentPronunciationCard && typeof speak === 'function') {
+        const rate = (typeof getPlayerSpeed === 'function') ? Math.max(0.5, getPlayerSpeed() * 0.85) : 0.85;
+        speak(currentPronunciationCard.term, 'en-US', true, rate).catch(() => {});
+    }
+}
+
+// 3. 共用的結果比對邏輯 (整合 Web 和 Native 的結果 + 逐字 LCS 除錯診斷)
 function processTranscript(rawTranscript, isFinalCheck = true) {
     const targetWordEl = document.getElementById('pronounceTargetWord');
     const statusEl = document.getElementById('pronounceStatus');
     if (!targetWordEl) return;
 
-    // 🔥 優化 1：建立更強大的清理邏輯
     const cleanForComparison = (str) => {
-        return str.toLowerCase()
-            .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "") 
-            .replace(/\b(a|an|the|uh|um|oh)\b/g, "")   
-            .replace(/\s+/g, " ")                     
+        return __expandContractionsForSpeech(str)
+            .replace(/\b(uh|um|er|ah)\b/g, "")
+            .replace(/[^a-z0-9\s]/g, "")
+            .replace(/\s+/g, " ")
             .trim();
     };
 
-    const transcript = rawTranscript.toLowerCase().trim();
-    const cleanTargetStr = cleanForComparison(targetWordEl.textContent);
+    const rawTarget = (typeof currentPronunciationCard !== 'undefined' && currentPronunciationCard && currentPronunciationCard.term)
+        ? currentPronunciationCard.term
+        : targetWordEl.textContent;
+    const transcript = String(rawTranscript || '').trim();
+    const cleanTargetStr = cleanForComparison(rawTarget);
     const cleanTranscript = cleanForComparison(transcript);
 
-    // 呼叫下方定義的相似度算法
     const similarity = calculateSimilarity(cleanTranscript, cleanTargetStr);
     const similarityPercent = Math.round(similarity * 100);
-    
-    // 🔥 優化 2：門檻值 0.7
-    const PASS_THRESHOLD = 0.7; 
+    const PASS_THRESHOLD = 0.7;
 
-    // 呼叫下方定義的 HTML 生成器
-    const coloredHtml = generateColoredSpeechHtml(cleanTranscript, cleanTargetStr);
-
-    // 更新狀態文字
-    if (statusEl) {
+    if (statusEl && !isFinalCheck) {
         statusEl.innerHTML = `
             <div class="flex flex-col items-center justify-center w-full">
-                <span class="text-gray-400 text-xs mb-1">即時辨識:</span>
-                <div class="text-lg leading-relaxed px-2 text-center w-full break-words max-h-40 overflow-y-auto">
-                    ${rawTranscript}
-                </div>
+                <span class="text-gray-400 text-xs mb-1">即時辨識：</span>
+                <div class="text-base leading-relaxed px-2 text-center w-full break-words max-h-32 overflow-y-auto">${__escapeDiffHtml(transcript)}</div>
             </div>`;
     }
 
-    // 判斷結果
     if (similarity >= PASS_THRESHOLD) {
-        console.log(`🚀 發音通過！(${similarityPercent}%)`);
-        
-        // 停止錄音
         if (typeof recognition !== 'undefined' && recognition) {
             try { recognition.stop(); } catch(e){}
         }
-        
-        // 顯示成功狀態
-        handlePronunciationSuccess(); 
+        handlePronunciationSuccess();
+        return;
+    }
 
-    } else if (isFinalCheck) {
-        // 🔥 優化 3：溫和的失敗提示
+    if (isFinalCheck) {
+        const diag = generateColoredSpeechHtml(transcript, rawTarget);
+        const barColor = similarityPercent >= 50 ? 'bg-amber-500' : 'bg-red-500';
+        const scoreColor = similarityPercent >= 50 ? 'text-amber-600' : 'text-red-600';
+        const tipText = diag.summaryText || '聽起來不太像，點「聽示範」再試一次！';
+
         if (statusEl) {
             statusEl.innerHTML = `
-                <div class="flex flex-col items-center justify-center w-full animate-fadeIn">
-                    <span class="text-gray-400 text-xs">匹配度 (${similarityPercent}%):</span>
-                    <div class="text-lg bg-blue-50 p-3 rounded-lg border border-blue-100 mt-1 w-full text-center leading-relaxed break-words">
-                        ${coloredHtml}
+                <div class="oral-diag-box w-full bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2 text-left">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span>發音匹配度</span>
+                        <span class="font-mono ${scoreColor}">${similarityPercent}%</span>
                     </div>
-                    <span class="text-blue-500 text-sm font-medium block mt-2">
-                        聽起來不太像，再試一次？
-                    </span>
+                    <div class="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${Math.max(4, similarityPercent)}%"></div>
+                    </div>
+                    <div class="text-xs leading-relaxed break-words flex flex-wrap items-center gap-1 pt-0.5">${diag.html}</div>
+                    <div class="text-[11px] font-medium text-amber-700 leading-snug">${tipText}</div>
+                    <div class="flex justify-center pt-1">
+                        <button type="button" onclick="replayCurrentPronunciationTarget()" class="px-3 py-1 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition shadow-sm">
+                            🔊 聽示範再試一次
+                        </button>
+                    </div>
                 </div>`;
         }
-        
+
         if (typeof setMicVisualStatus === 'function') {
-            setMicVisualStatus('idle', false); // 變回灰色
+            setMicVisualStatus('idle', false);
         }
     }
 }
+
 // ==========================================
-// 🎨 語音辨識上色邏輯 (綠色=對, 紅色=錯)
+// 🎨 語音辨識 LCS 逐字除錯上色邏輯（綠=念對、紅=念偏、橘虛線=漏念、灰刪除線=多念）
 // ==========================================
 function generateColoredSpeechHtml(transcript, targetText) {
-    if (!transcript || !targetText) return "";
-
-    // 1. 準備目標單字庫 (轉小寫 + 去除標點)
-    let targetWords = targetText.toLowerCase()
-        .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "") 
+    if (!targetText) return { html: '', summaryText: '' };
+    const cleanWordList = (s) => __expandContractionsForSpeech(s)
+        .replace(/\b(uh|um|er|ah)\b/g, '')
         .trim()
-        .split(/\s+/); 
+        .split(/\s+/)
+        .filter(w => __normWordForDiff(w).length > 0);
 
-    // 2. 準備使用者的輸入
-    const spokenWordsRaw = transcript.trim().split(/\s+/);
-    
-    let html = "";
+    const spokenWords = cleanWordList(transcript);
+    const targetWords = cleanWordList(targetText);
+    if (spokenWords.length === 0) {
+        return {
+            html: '<span class="text-red-500 text-xs">未偵測到清晰的英文語音，請靠近麥克風再說一次。</span>',
+            summaryText: '💡 建議先按「聽示範」，再放慢語速清楚念出整句。'
+        };
+    }
 
-    // 3. 逐字比對
-    spokenWordsRaw.forEach(wordRaw => {
-        // 清理目前這個字
-        const wordClean = wordRaw.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "");
-        
-        // 檢查目標清單裡有沒有這個字
-        const matchIndex = targetWords.indexOf(wordClean);
+    const ops = __lcsWordAlign(spokenWords, targetWords);
+    let okCount = 0;
+    const missed = [];
+    const misread = [];
+    let html = '';
 
-        if (matchIndex !== -1) {
-            // ✅ 對了！ (綠色)
-            html += `<span class="text-green-600 font-bold mx-0.5">${wordRaw}</span>`;
-            // 消耗掉這個字
-            targetWords.splice(matchIndex, 1);
-        } else {
-            // ❌ 錯了！ (紅色)
-            html += `<span class="text-red-500 font-medium mx-0.5">${wordRaw}</span>`;
+    ops.forEach(op => {
+        if (op.type === 'ok') {
+            okCount++;
+            html += `<span class="diff-word-ok text-emerald-600 font-bold px-1">${__escapeDiffHtml(op.c)}</span>`;
+        } else if (op.type === 'sub') {
+            misread.push(`${op.c}（辨識為 ${op.u}）`);
+            html += `<span class="diff-word-wrong inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold"><span class="line-through opacity-80">${__escapeDiffHtml(op.u)}</span><span>→</span><span class="text-emerald-700">${__escapeDiffHtml(op.c)}</span></span>`;
+        } else if (op.type === 'missing') {
+            missed.push(op.c);
+            html += `<span class="diff-word-missing inline-flex items-center px-1.5 py-0.5 rounded-md bg-amber-50 border border-dashed border-amber-400 text-amber-800 text-[11px] font-bold">漏:${__escapeDiffHtml(op.c)}</span>`;
+        } else if (op.type === 'extra') {
+            html += `<span class="diff-word-extra line-through text-red-400 text-[11px] px-1">${__escapeDiffHtml(op.u)}</span>`;
         }
     });
 
-    return html;
+    const parts = [`念對 ${okCount} / ${targetWords.length} 字`];
+    if (misread.length > 0) parts.push(`待加強：${misread.slice(0, 2).join('、')}`);
+    if (missed.length > 0) parts.push(`漏念：${missed.slice(0, 3).join('、')}`);
+    return { html, summaryText: parts.join('｜') };
 }
-
-// 輔助：錯誤處理與 UI 重置
-function handleRecognitionError(errorMsg) {
-    console.error("語音辨識錯誤:", errorMsg);
-    
-    // 🔴 關鍵修正：如果是 'aborted' 或 'error' (通用錯誤)，通常是因為重複操作導致的，直接忽略
-    if (errorMsg === 'aborted' || errorMsg === 'error') {
-        console.warn("忽略 aborted/cancel 錯誤");
-        resetMicButton();
-        return; // 直接退出，不顯示 alert，也不更新 UI 文字
-    }
-
-    // 將錯誤物件轉為字串
-    let debugError = errorMsg;
-    if (typeof errorMsg === 'object') {
-        // Android 有時會回傳錯誤代碼物件，例如 {code: 7, message: ...}
-        // code 7 = No Match, code 6 = Speech Timeout
-        debugError = JSON.stringify(errorMsg);
-        
-        // 如果是 Client Side Error (重複呼叫會觸發這個)，也可以選擇忽略
-        if (errorMsg.code === 5) { // 5 = Client Error
-             resetMicButton();
-             return;
-        }
-    }
-    
-    const statusEl = document.getElementById('pronounceStatus');
-    let displayMsg = `辨識失敗 (${debugError})，請重試`; 
-
-    // 常見錯誤代碼轉譯
-    if (errorMsg === 'no-speech' || errorMsg === 4) displayMsg = "沒聽到聲音，請再試一次"; 
-    if (errorMsg === 'not-allowed' || errorMsg === 9) displayMsg = "麥克風權限不足";
-    if (errorMsg === 7) displayMsg = "無法匹配，請再唸清楚一點";
-    
-    if (statusEl) statusEl.textContent = displayMsg;
-    
-    // 只有在非 Aborted 的情況下才彈窗 (如果你想保留彈窗的話)
-    // alert("除錯訊息: " + displayMsg); 
-
-    resetMicButton();
-}
-
-// 輔助：重置麥克風按鈕樣式
-function resetMicButton() {
-    const micBtn = document.getElementById('oralMicBtn');
-    if (micBtn) {
-        micBtn.classList.remove('bg-red-100', 'text-red-500', 'animate-pulse', 'border-red-300');
-        micBtn.classList.add('bg-gray-100', 'text-gray-600');
-    }
-}
-
 function handlePronunciationSuccess() {
     const statusEl = document.getElementById('pronounceStatus');
     const btn = document.getElementById('oralMicBtn');
@@ -14328,48 +14462,52 @@ function handlePronunciationSuccess() {
         
     }, 1500);
 }
-// === 🚀 新增：產生拼寫比對 HTML 的輔助函式 ===
+// === 🚀 強化版：拼寫 LCS 逐字＋逐字母除錯比對 ===
 function getSpellingDiffHtml(userText, correctText) {
-    if (!userText) userText = "";
-    if (!correctText) correctText = "";
+    const uStr = String(userText || '').trim();
+    const cStr = String(correctText || '').trim();
+    const userWords = uStr ? uStr.split(/\s+/) : [];
+    const correctWords = cStr ? cStr.split(/\s+/) : [];
 
-    const userWords = userText.trim().split(/\s+/);
-    const correctWords = correctText.trim().split(/\s+/);
-    
-    // 🔥 修正變數名稱錯誤
-    let html = ""; 
-    let userIndex = 0; 
+    if (correctWords.length === 0) return '';
+    const ops = __lcsWordAlign(userWords, correctWords);
 
-    for (let i = 0; i < correctWords.length; i++) {
-        const correctWord = correctWords[i];
-        
-        // 過濾標點符號 (包含 ? " ')
-        const cleanCorrectWord = correctWord.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"']/g,"");
-        
-        let isMatch = false;
-        const searchRange = 3; 
-        
-        for (let j = 0; j < searchRange; j++) {
-            if (userIndex + j < userWords.length) {
-                const userWordRaw = userWords[userIndex + j];
-                const cleanUserWord = userWordRaw.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"']/g,"");
-                
-                if (cleanUserWord === cleanCorrectWord && cleanUserWord !== "") {
-                    isMatch = true;
-                    userIndex += (j + 1); 
-                    break; 
-                }
-            }
+    let okCount = 0;
+    let typoCount = 0;
+    let missingCount = 0;
+    let extraCount = 0;
+    let tokensHtml = '';
+
+    ops.forEach(op => {
+        if (op.type === 'ok') {
+            okCount++;
+            tokensHtml += `<span class="diff-word-ok text-emerald-600 font-bold px-1">${__escapeDiffHtml(op.c)}</span>`;
+        } else if (op.type === 'sub') {
+            typoCount++;
+            const cd = __charDiffWordHtml(op.u.replace(/[^A-Za-z0-9'’\-]/g, ''), op.c.replace(/[^A-Za-z0-9'’\-]/g, ''));
+            tokensHtml += `<span class="diff-word-wrong inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-red-50 border border-red-200 text-xs font-mono"><span class="line-through opacity-80">${cd.userHtml}</span><span class="text-gray-400">→</span><span class="font-bold text-emerald-700">${cd.corrHtml}</span></span>`;
+        } else if (op.type === 'missing') {
+            missingCount++;
+            tokensHtml += `<span class="diff-word-missing inline-flex items-center px-2 py-0.5 rounded-lg bg-amber-50 border border-dashed border-amber-400 text-amber-800 text-xs font-bold">漏:${__escapeDiffHtml(op.c)}</span>`;
+        } else if (op.type === 'extra') {
+            extraCount++;
+            tokensHtml += `<span class="diff-word-extra inline-flex items-center px-1.5 py-0.5 rounded line-through text-red-500 text-xs font-mono">多:${__escapeDiffHtml(op.u)}</span>`;
         }
+    });
 
-        if (isMatch) {
-            html += `<span class="text-green-600 font-bold inline-block mr-1.5">${correctWord}</span>`;
-        } else {
-            html += `<span class="text-red-600 font-bold inline-block mr-1.5">${correctWord}</span>`;
-        }
-    }
+    const summaryParts = [`✅ 拼對 ${okCount}/${correctWords.length} 字`];
+    if (typoCount > 0) summaryParts.push(`拼錯 ${typoCount}`);
+    if (missingCount > 0) summaryParts.push(`漏字 ${missingCount}`);
+    if (extraCount > 0) summaryParts.push(`多字 ${extraCount}`);
 
-    return html;
+    return `
+        <div class="diff-summary-box space-y-2 p-2.5 rounded-xl bg-white border border-gray-200 text-left">
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold text-gray-600">
+                <span>${summaryParts.join('・')}</span>
+                <span class="text-[10px] font-normal text-gray-400">紅底=多打／錯字　綠底=缺少字母</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-base leading-relaxed">${tokensHtml}</div>
+        </div>`;
 }
 
 async function handleSpellNext() {
