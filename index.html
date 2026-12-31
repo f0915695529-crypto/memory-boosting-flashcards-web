@@ -471,6 +471,48 @@
             color: #ffffff !important;
             border-color: #60a5fa !important;
         }
+        /* 升級版拼寫練習與閃卡練習夜間模式 */
+        html.dark-mode #spellCardShell {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark-mode #spellDefBox {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+        }
+        html.dark-mode #spell-definition {
+            color: #f8fafc !important;
+        }
+        html.dark-mode #spellHintContainer {
+            background-color: #0f172a !important;
+        }
+        html.dark-mode #spellProgressTrack {
+            background-color: #334155 !important;
+        }
+        html.dark-mode #spellInput {
+            background-color: #0f172a !important;
+            border-color: #475569 !important;
+            color: #f8fafc !important;
+        }
+        html.dark-mode #view-study .study-delay-pill,
+        html.dark-mode #view-study .study-nav-prev,
+        html.dark-mode #view-study .study-progress-pill {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark-mode #view-study #autoplay-delay {
+            color: #f1f5f9 !important;
+        }
+        html.dark-mode #view-study .study-card-face {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        html.dark-mode #listenTimerBadge { background-image: none !important; background-color: rgba(88, 28, 135, 0.35) !important; border-color: #a855f7 !important; }
+        html.dark-mode #view-study #studyDeckTitle {
+            color: #f8fafc !important;
+        }
         html.dark-mode #processingModalCard {
             background-color: #1e293b !important;
             border-color: #334155 !important;
@@ -1848,14 +1890,14 @@
                             <span class="font-bold text-sm">一般訓練</span>
                             <span id="tmCheckNormal" class="text-xs font-bold">✓</span>
                         </div>
-                        <div class="text-[11px] mt-1 opacity-90">門檻 3・聽滿 2 分鐘</div>
+                        <div class="text-[11px] mt-1 opacity-90">門檻 3・聽力練習 2 分鐘</div>
                     </button>
                     <button type="button" id="trainingModeIntensiveBtn" onclick="setDeckTrainingMode('intensive')" class="tm-btn text-left p-2.5 rounded-xl border-2 transition-all">
                         <div class="flex items-center justify-between gap-1">
                             <span class="font-bold text-sm">加強訓練</span>
                             <span id="tmCheckIntensive" class="text-xs font-bold hidden">✓</span>
                         </div>
-                        <div class="text-[11px] mt-1 opacity-90">門檻 5・聽滿 5 分鐘</div>
+                        <div class="text-[11px] mt-1 opacity-90">門檻 5・聽力練習 5 分鐘</div>
                     </button>
                 </div>
             </div>
@@ -1945,106 +1987,94 @@
 
 
 
-<div id="view-study" class="view space-y-6 h-auto min-h-screen pb-20">
-            <header class="flex justify-between items-center mb-4">
-                
-                <button id="backToDeckView" class="inline-flex items-center px-4 py-2 border border-red-600 rounded-lg shadow-md text-sm font-medium text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition duration-150 flex-shrink-0 transform -translate-y-7">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="-ml-1 mr-2 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+<div id="view-study" class="view space-y-4 h-auto min-h-screen pb-20 max-w-2xl mx-auto">
+            <header class="flex flex-wrap justify-between items-center gap-2 pt-1">
+                <button id="backToDeckView" class="inline-flex items-center px-3.5 py-2 rounded-xl shadow-sm text-sm font-bold text-white bg-gradient-to-r from-rose-500 to-red-500 hover:from-rose-600 hover:to-red-600 transition duration-150 flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="mr-1.5 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
                     返回學習集
                 </button>
                 
-                <div id="speak-controls" class="flex flex-wrap flex-col-reverse justify-end gap-2 items-end">
-                    <div class="flex items-center space-x-2 bg-gray-100 p-2 rounded-lg border border-gray-300">
-                        <label for="autoplay-delay" class="text-sm font-medium text-gray-700 whitespace-nowrap">間隔:</label>
-                        <select id="autoplay-delay" class="p-1 bg-white border border-gray-300 rounded focus:border-blue-500 focus:ring focus:ring-blue-200 transition-colors">
+                <div id="speak-controls" class="flex items-center gap-2 flex-wrap justify-end">
+                    <div class="study-delay-pill flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-gray-200 shadow-sm">
+                        <label for="autoplay-delay" class="text-xs font-bold text-gray-500 whitespace-nowrap">間隔</label>
+                        <select id="autoplay-delay" class="text-xs font-bold bg-transparent text-gray-700 outline-none cursor-pointer">
                             <option value="2000">2 秒</option>
-                            <option value="3000" selected>3 秒 (預設)</option>
+                            <option value="3000" selected>3 秒</option>
                             <option value="5000">5 秒</option>
                             <option value="7000">7 秒</option>
                             <option value="10000">10 秒</option>
                         </select>
                     </div>
-                        <button id="startContinuousSpeakBtn" class="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-purple-700 transition duration-200">
-                            <svg id="speak-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
-                            </svg>
-                            <span id="speak-text">連續播放</span>
-                        </button>
+                    <button id="startContinuousSpeakBtn" class="flex items-center gap-1.5 bg-gradient-to-r from-violet-600 to-purple-600 text-white px-3.5 py-2 rounded-xl text-sm font-bold shadow-md hover:from-violet-700 hover:to-purple-700 active:scale-[0.98] transition">
+                        <svg id="speak-icon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                        </svg>
+                        <span id="speak-text">連續播放</span>
+                    </button>
                 </div>
             </header>
 
-            <h2 id="studyDeckTitle" class="text-2xl font-semibold text-center"></h2>
+            <div class="text-center space-y-0.5">
+                <h2 id="studyDeckTitle" class="text-xl sm:text-2xl font-extrabold text-gray-800 tracking-tight"></h2>
+                <p class="text-[11px] font-medium text-gray-400">輕點字卡翻面・可搭配上方連續播放進行聽力練習</p>
+            </div>
 
-            <!-- 連續播放計時器：直接擺放在字卡上方，醒目易看 -->
-            <div class="flex justify-center -mt-2">
-                <div id="listenTimerBadge" class="w-full max-w-md flex flex-col gap-1.5 bg-purple-50 border border-purple-200 rounded-xl px-4 py-2.5 shadow-sm">
-                    <div class="flex items-center justify-between gap-3 text-sm font-medium">
+            <!-- 連續播放計時器 -->
+            <div class="flex justify-center">
+                <div id="listenTimerBadge" class="w-full max-w-lg flex flex-col gap-1.5 bg-gradient-to-r from-violet-50 to-purple-50 border border-purple-200/90 rounded-2xl px-4 py-2.5 shadow-sm">
+                    <div class="flex items-center justify-between gap-3 text-xs sm:text-sm font-bold">
                         <span id="listenTimerLabel" class="text-purple-700 whitespace-nowrap">⏱ 播放時間</span>
                         <span id="listenTimerText" class="font-mono font-bold text-purple-800 whitespace-nowrap">00:00 / 02:00</span>
                     </div>
-                    <div id="listenTimerBarTrack" class="w-full h-2 bg-purple-200 rounded-full overflow-hidden">
-                        <div id="listenTimerBar" class="h-full bg-purple-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                    <div id="listenTimerBarTrack" class="w-full h-2 bg-purple-200/80 rounded-full overflow-hidden">
+                        <div id="listenTimerBar" class="h-full bg-gradient-to-r from-violet-600 to-purple-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
                     </div>
                 </div>
             </div>
 
             <div class="perspective-1000 w-full">
-                <div id="flashcard" class="flashcard w-full cursor-pointer min-h-[500px] group">
-                    
+                <div id="flashcard" class="flashcard w-full cursor-pointer min-h-[460px] group">
                     <div class="flashcard-inner relative w-full h-full duration-500 preserve-3d grid grid-cols-1">
-                        
-                        <div id="flashcard-front" class="col-start-1 row-start-1 w-full bg-white rounded-xl shadow-xl border border-gray-200 backface-hidden z-10">
-                            </div>
-
-                        <div id="flashcard-back" class="col-start-1 row-start-1 w-full bg-white rounded-xl shadow-xl border border-gray-200 backface-hidden rotate-y-180">
-                            </div>
-
+                        <div id="flashcard-front" class="study-card-face col-start-1 row-start-1 w-full bg-white rounded-3xl shadow-2xl border border-gray-200/90 border-indigo-200/80 backface-hidden z-10 overflow-hidden">
+                        </div>
+                        <div id="flashcard-back" class="study-card-face col-start-1 row-start-1 w-full bg-white rounded-3xl shadow-2xl border border-gray-200/90 border-purple-200/80 backface-hidden rotate-y-180 overflow-hidden">
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div id="study-nav" class="flex justify-between items-center pt-8">
-                <button id="prevCard" class="bg-gray-300 text-gray-800 px-6 py-2 rounded-lg font-medium hover:bg-gray-400 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+            <div id="study-nav" class="flex justify-between items-center gap-3 pt-4">
+                <button id="prevCard" class="study-nav-prev bg-white text-gray-700 border border-gray-300 px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-gray-50 active:scale-[0.98] transition disabled:opacity-40 disabled:cursor-not-allowed">
                     &larr; 上一張
                 </button>
-                <div id="study-progress" class="text-lg font-medium text-gray-700">
+                <div id="study-progress" class="study-progress-pill px-4 py-1.5 rounded-full bg-gray-100 border border-gray-200 text-sm font-mono font-extrabold text-gray-700">
                     1 / 10
                 </div>
-                <button id="nextCard" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                <button id="nextCard" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md hover:from-blue-700 hover:to-indigo-700 active:scale-[0.98] transition disabled:opacity-40 disabled:cursor-not-allowed">
                     下一張 &rarr;
                 </button>
             </div>
         </div>
         
-        <div id="view-spell" class="view space-y-6">
-            <header class="flex justify-start items-center mb-4">
-            <button id="backToDeckViewFromSpell" 
-                    onclick="backToDeckViewFromSpell()" 
-                    class="inline-flex items-center px-4 py-2 border border-red-600 rounded-lg shadow-md text-sm font-medium text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition duration-150">
-                <svg xmlns="http://www.w3.org/2000/svg" class="-ml-1 mr-2 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-                返回學習集
-            </button>
+        <div id="view-spell" class="view space-y-4 max-w-xl mx-auto pb-16">
+            <header class="flex justify-between items-center pt-1">
+                <button id="backToDeckViewFromSpell" 
+                        onclick="backToDeckViewFromSpell()" 
+                        class="inline-flex items-center px-3.5 py-2 rounded-xl shadow-sm text-sm font-bold text-white bg-gradient-to-r from-rose-500 to-red-500 hover:from-rose-600 hover:to-red-600 transition duration-150">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="mr-1.5 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    返回學習集
+                </button>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-gray-200 shadow-sm text-xs font-mono font-bold text-gray-600">
+                    <span>⏱️</span>
+                    <span id="spell-timer">00:00</span>
+                </div>
             </header>
 
-                <div class="flex items-center justify-center mb-4 px-8 gap-4">
-                    
-                    <h2 id="spellDeckTitle" class="text-2xl font-semibold text-center"></h2>
-
-                <div class="flex flex-col items-center shrink-0 cursor-pointer group p-1 rounded-md hover:bg-gray-100 transition-colors" 
-                    onclick="initAppSettings(); document.getElementById('settingsModal').classList.remove('hidden')" 
-                    title="點擊開啟設定"> 
-                    
-                    <span id="pronunciationStatusText" class="text-xs font-bold text-red-500 transition-colors">
-                        口說練習關閉
-                    </span>
-                </div>
-                    
-                </div>
-<div id="pronunciationModal" class="fixed inset-0 bg-gray-900 bg-opacity-90 flex items-center justify-center z-[70] hidden">
+<div id="pronunciationModal" class="fixed inset-0 bg-gray-900/85 backdrop-blur-sm flex items-center justify-center z-[9999] hidden p-4">
     <div class="bg-white p-6 rounded-2xl shadow-2xl w-full max-w-sm mx-4 text-center space-y-4 relative overflow-hidden">
         
         <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-purple-400 to-blue-500"></div>
@@ -2083,76 +2113,71 @@
     </div>
 </div>   
             
-<div class="text-lg font-medium mb-2 sm:mb-0 text-center flex items-center justify-center gap-4">
-
-    <div>
-        <span id="spell-progress">0 / 0</span>
-        <span id="spell-correct-count" class="text-green-600 ml-4">正確: 0</span>
-        <span id="spell-incorrect-count" class="text-red-600 ml-2">錯誤: 0</span>
+<div id="spellCardShell" class="bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden w-full mx-auto relative">
+    <!-- 與「名詞快刷／挖空」一致的翡翠青綠標題列 -->
+    <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-3 text-white flex items-center justify-between gap-2">
+        <div class="min-w-0 flex-1">
+            <h2 id="spellDeckTitle" class="text-sm sm:text-base font-extrabold truncate leading-tight">拼寫練習</h2>
+            <div class="text-[11px] opacity-90 flex items-center gap-2 mt-0.5 font-mono">
+                <span id="spell-progress">0 / 0</span>
+                <span>•</span>
+                <span id="spell-correct-count">正確: 0</span>
+                <span id="spell-incorrect-count">錯誤: 0</span>
+            </div>
+        </div>
+        <button type="button" onclick="initAppSettings(); document.getElementById('settingsModal').classList.remove('hidden')" title="點擊開啟系統設定" class="flex-shrink-0 cursor-pointer focus:outline-none">
+            <span id="pronunciationStatusText" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/20 text-white whitespace-nowrap transition-colors">口說練習：關</span>
+        </button>
     </div>
-    <div class="bg-gray-100 px-3 py-1 rounded-full text-sm font-mono text-gray-600 border border-gray-200">
-        ⏱️ <span id="spell-timer">00:00</span>
-    </div>
-</div>
-
-<div class="bg-white p-6 rounded-xl shadow-xl space-y-6 max-w-xl mx-auto relative"> 
-    
-    <div id="spellBookmarkContainer" class="absolute top-2 left-2 z-10">
+    <!-- 細緻翡翠進度條 -->
+    <div id="spellProgressTrack" class="w-full h-1.5 bg-emerald-100">
+        <div id="spellVisualProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
     </div>
 
-    <div id="spell-status-container" class="flex flex-col sm:flex-row justify-between items-center w-full text-center sm:text-left">
-        
-        <div id="spell-card-counts" class="text-sm font-medium text-right flex items-center justify-end gap-3">
-            
-            <span id="spellCardStatusDisplay" class="px-2 py-0.5 rounded-full text-xs font-semibold"></span>
-            <span class="text-gray-500">　　　</span>
-            <span class="text-green-600" id="spellCardCorrectDisplay">此卡正確：0 次</span>
-            <span class="text-gray-500">　</span>
-            <span class="text-red-600" id="spellCardErrorDisplay">此卡錯誤：0 次</span>
+    <div class="p-4 sm:p-5 space-y-3.5 relative">
+        <div id="spell-status-container" class="flex items-center justify-between gap-2 w-full">
+            <div class="flex items-center gap-2">
+                <div id="spellBookmarkContainer" class="flex items-center"></div>
+                <span id="spellCardStatusDisplay" class="px-2 py-0.5 rounded-full text-[11px] font-bold"></span>
+            </div>
+            <div id="spell-card-counts" class="text-[11px] font-bold flex items-center gap-2">
+                <span class="text-emerald-600" id="spellCardCorrectDisplay">此卡正確：0 次</span>
+                <span class="text-red-500" id="spellCardErrorDisplay">此卡錯誤：0 次</span>
+            </div>
         </div>
 
-    </div>
+        <div id="spell-image-container" class="w-full flex justify-center"></div>
 
-    <div class="flex flex-col items-center justify-center space-y-4">
-        
-        <div id="spell-image-container" class="mb-4 w-full flex justify-center">
+        <div id="spellDefBox" class="min-h-[5.5rem] bg-gray-50 p-4 rounded-xl border border-gray-200 w-full text-center flex items-center justify-center">
+            <p id="spell-definition" class="text-xl sm:text-2xl font-bold text-gray-800 leading-relaxed"></p>
         </div>
 
-        <div class="min-h-[6rem] bg-gray-50 p-4 rounded-lg border-2 border-gray-200 w-full text-center flex items-center justify-center">
-            <p id="spell-definition" class="text-2xl font-medium text-gray-800"></p>
-        </div>
-        
         <div id="spell-hint-container" class="hidden text-center w-full space-y-1">
-            <p id="spell-hint-phonetics" class="text-base text-gray-500"></p>
-            <p id="spell-hint-term" class="text-3xl font-bold text-red-600"></p>
+            <p id="spell-hint-phonetics" class="text-sm text-gray-500"></p>
+            <p id="spell-hint-term" class="text-2xl font-bold text-red-600"></p>
         </div>
 
-        <div id="spellHintContainer" class="hidden p-4 bg-white shadow-lg rounded-lg mt-4 border border-red-300 w-full">
-            
-            <p id="spellHintTerm" class="text-xl font-bold"></p>
-            
-            <p id="spellHintPhonetics" class="text-lg text-gray-500 mb-3"></p>
-            
-            <div id="spellHintNotes1Container" class="mt-2"></div>
-            
+        <div id="spellHintContainer" class="hidden p-3.5 bg-gray-50 rounded-xl border border-red-300 w-full space-y-1.5">
+            <p id="spellHintTerm" class="text-base sm:text-lg font-bold"></p>
+            <p id="spellHintPhonetics" class="text-sm text-gray-500"></p>
+            <div id="spellHintNotes1Container" class="mt-1"></div>
             <div id="spellHintNotes2Container" class="mt-1"></div>
-            
         </div>
-        
-        <!-- App 內建可控鍵盤文字建議列 (不受 Android Gboard / 三星鍵盤限制) -->
-        <div id="spellSuggestionBar" class="hidden w-full flex flex-wrap items-center gap-2 bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 min-h-[44px]" aria-label="鍵盤文字建議"></div>
 
-        <textarea id="spellInput" class="w-full text-left text-2xl px-4 py-4 border-4 border-gray-300 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-500" placeholder="在此拼寫詞彙" autofocus rows="3"></textarea>
-        
-        <div class="flex gap-4 w-full justify-center pt-2">
-            <button id="spellSpeakBtn" class="bg-blue-500 text-white px-5 py-3 rounded-lg text-xl font-medium hover:bg-blue-600 transition duration-200 flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+        <!-- App 內建可控鍵盤文字建議列 -->
+        <div id="spellSuggestionBar" class="hidden w-full flex flex-wrap items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 min-h-[42px]" aria-label="鍵盤文字建議"></div>
+
+        <textarea id="spellInput" class="w-full text-left text-lg sm:text-xl px-3.5 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 transition" placeholder="在此拼寫英文詞彙或句子…" autofocus rows="3"></textarea>
+
+        <div class="flex flex-wrap gap-2.5 w-full justify-center pt-1">
+            <button id="spellSpeakBtn" class="bg-sky-600 text-white px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold shadow-sm hover:bg-sky-700 active:scale-[0.98] transition flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
                 發音
             </button>
-            <button id="spellSubmitBtn" class="bg-green-600 text-white px-8 py-3 rounded-lg text-xl font-semibold hover:bg-green-700 transition duration-200">
-                送出
+            <button id="spellSubmitBtn" class="flex-1 sm:flex-none bg-emerald-600 text-white px-7 py-2.5 rounded-xl text-sm sm:text-base font-bold shadow-md hover:bg-emerald-700 active:scale-[0.98] transition">
+                送出答案
             </button>
-            <button id="spellNextBtn" class="bg-blue-600 text-white px-8 py-3 rounded-lg text-xl font-semibold hover:bg-blue-700 transition duration-200 hidden">
+            <button id="spellNextBtn" class="flex-1 sm:flex-none bg-teal-600 text-white px-7 py-2.5 rounded-xl text-sm sm:text-base font-bold shadow-md hover:bg-teal-700 active:scale-[0.98] transition hidden">
                 下一題 &rarr;
             </button>
         </div>
@@ -2251,7 +2276,7 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-sm text-gray-700 font-medium leading-tight">口說練習模式</p>
+                            <p class="text-sm text-gray-700 font-medium leading-tight">口說練習</p>
                             <p class="text-[11px] text-gray-400 leading-tight mt-0.5">啟用後需朗讀卡片</p>
                         </div>
                     </div>
@@ -2270,7 +2295,7 @@
                         </div>
                         <div class="min-w-0">
                             <p class="text-sm text-gray-700 font-medium leading-tight">鍵盤文字建議</p>
-                            <p class="text-[11px] text-gray-400 leading-tight mt-0.5">拼寫時顯示候選字詞</p>
+                            <p class="text-[11px] text-gray-400 leading-tight mt-0.5">開：拼寫中可點發音｜關：答完才解鎖發音</p>
                         </div>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
@@ -2829,8 +2854,8 @@
                         <p>點擊開啟該學習集的階段管理視窗，可查看目前階段、下次複習日期，以及開始／推進或重置階段。</p>
                         <div class="course-help-chip bg-white border border-gray-200 rounded-lg p-2 text-[11px] leading-relaxed space-y-1">
                             <div>• 共 <strong>8 個階段</strong>，可在「管理課程」自由切換兩種訓練強度：</div>
-                            <div class="pl-2">– <strong>一般訓練（預設）</strong>：門檻 <strong>3</strong>（每階 +3：3 → 6 → 9 → 12 → 15 → 18 → 21 → 24 次）、每張聽滿 <strong>2 分鐘</strong>。</div>
-                            <div class="pl-2">– <strong>加強訓練</strong>：門檻 <strong>5</strong>（每階 +5：5 → 10 → 15 → 20 → 25 → 30 → 35 → 40 次）、每張聽滿 <strong>5 分鐘</strong>。</div>
+                            <div class="pl-2">– <strong>一般訓練（預設）</strong>：門檻 <strong>3</strong>（每階 +3：3 → 6 → 9 → 12 → 15 → 18 → 21 → 24 次）、每張卡聽力練習 <strong>2 分鐘</strong>。</div>
+                            <div class="pl-2">– <strong>加強訓練</strong>：門檻 <strong>5</strong>（每階 +5：5 → 10 → 15 → 20 → 25 → 30 → 35 → 40 次）、每張卡聽力練習 <strong>5 分鐘</strong>。</div>
                             <div>• 切換模式時會<strong>保留</strong>已累積的練習次數與播放秒數。</div>
                             <div>• 階段間隔天數：<strong>1、2、3、8、15、30、60 天</strong>；全部完成後卡片會顯示<strong>綠色完成外框</strong>。</div>
                         </div>
@@ -3006,7 +3031,7 @@
                                         </div>
                                     </li>
                                     <li>
-                                        <strong>總進度條（<code class="dvh-code px-1 py-0.5 rounded bg-white border border-purple-200 font-mono">每張聽滿 X 分鐘</code>）：</strong>
+                                        <strong>總進度條（<code class="dvh-code px-1 py-0.5 rounded bg-white border border-purple-200 font-mono">每張卡聽力練習 X 分鐘</code>）：</strong>
                                         顯示本學習集中已完成聽力目標的張數（依「管理課程」設定自動切換：<strong>一般訓練 2 分鐘</strong>、<strong>加強訓練 5 分鐘</strong>）。
                                     </li>
                                     <li>
@@ -5103,7 +5128,7 @@ async function setDeckTrainingMode(mode) {
         renderCardList();
     }
     if (typeof showToast === 'function') {
-        showToast(`已切換為「${cfg.label}」（門檻 ${cfg.baseThreshold}，每張聽滿 ${cfg.listenMinutes} 分鐘）`, 'info');
+        showToast(`已切換為「${cfg.label}」（門檻 ${cfg.baseThreshold}，每張卡聽力練習 ${cfg.listenMinutes} 分鐘）`, 'info');
     }
 }
 
@@ -5510,7 +5535,7 @@ async function handlePhaseAdvance(isManualTrigger = false) {
     if (currentPhase >= 1 && currentPhase <= 7) {
         const listenSummary = getDeckListenSummary(deck);
         if (!listenSummary.allDone) {
-            showToast(`⏱ ${PHASE_NAMES[currentPhase]} 每張卡需聽滿 ${getRequiredListenMinutes(deck)} 分鐘（目前 ${listenSummary.doneCount} / ${listenSummary.totalCount} 張已達標）`, 'error');
+            showToast(`⏱ ${PHASE_NAMES[currentPhase]} 每張卡需聽力練習 ${getRequiredListenMinutes(deck)} 分鐘（目前 ${listenSummary.doneCount} / ${listenSummary.totalCount} 張已達標）`, 'error');
             return;
         }
         if (!checkIfPhaseIsReadyToAdvance(deckId, currentPhase)) {
@@ -8104,10 +8129,10 @@ function updateCurrentDeckDisplay() {
 
     console.log(`LOG: 已更新課程顯示階段為: ${status.label} (${status.colorClass})`);
     
-    // 6. 啟用發音按鈕 (如果存在)
-    const currentSpellSpeakBtn = document.getElementById('spellSpeakBtn');
-    if (currentSpellSpeakBtn) {
-        currentSpellSpeakBtn.disabled = false; 
+    // 6. 依鍵盤提示設定同步發音按鈕狀態
+    if (typeof syncSpellSpeakBtnAccess === 'function') {
+        const inp = document.getElementById('spellInput');
+        syncSpellSpeakBtnAccess(!!(inp && inp.disabled));
     }
 }
 
@@ -9260,7 +9285,7 @@ function renderCardList() {
         const cardListenHtml = `
             <div data-card-listen-id="${card.id}" class="mt-2 flex flex-col gap-1 rounded-lg border px-2.5 py-1.5 text-xs w-full max-w-full min-w-0 ${cardListenDone ? 'bg-emerald-50 border-emerald-300' : 'bg-purple-50 border-purple-200'}">
                 <div class="flex items-center justify-between gap-2 min-w-0 flex-wrap">
-                    <span class="card-listen-label ${cardListenDone ? 'text-emerald-700 font-semibold' : 'text-purple-700 font-medium'} whitespace-nowrap">${cardListenDone ? `✅ 已聽滿 ${cardReqMin} 分鐘` : '⏱ 本卡播放'}</span>
+                    <span class="card-listen-label ${cardListenDone ? 'text-emerald-700 font-semibold' : 'text-purple-700 font-medium'} whitespace-nowrap">${cardListenDone ? `✅ 聽力練習完成 ${cardReqMin} 分鐘` : '⏱ 本卡播放'}</span>
                     <span class="card-listen-text font-mono font-bold text-gray-800 whitespace-nowrap">${cardListenText}</span>
                 </div>
                 <div class="w-full h-1.5 bg-purple-200 rounded-full overflow-hidden">
@@ -11158,7 +11183,7 @@ function renderFlashcard() {
                 barEl.classList.toggle('bg-purple-600', !done);
             }
             if (labelEl) {
-                labelEl.textContent = done ? `✅ 已聽滿 ${reqMin} 分鐘` : '⏱ 本卡播放';
+                labelEl.textContent = done ? `✅ 聽力練習完成 ${reqMin} 分鐘` : '⏱ 本卡播放';
                 labelEl.className = done ? 'card-listen-label text-emerald-700 font-semibold whitespace-nowrap' : 'card-listen-label text-purple-700 font-medium whitespace-nowrap';
             }
             rowEl.classList.toggle('bg-emerald-50', done);
@@ -11186,7 +11211,7 @@ function renderFlashcard() {
                 deckBar.classList.toggle('bg-emerald-500', summary.allDone && summary.totalCount > 0);
                 deckBar.classList.toggle('bg-purple-600', !(summary.allDone && summary.totalCount > 0));
                 if (deckLabel) {
-                    deckLabel.textContent = (summary.allDone && summary.totalCount > 0) ? `✅ 全部卡片已聽滿 ${reqMin} 分鐘` : `🎧 每張聽滿 ${reqMin} 分鐘`;
+                    deckLabel.textContent = (summary.allDone && summary.totalCount > 0) ? `✅ 全部卡片已完成聽力練習 ${reqMin} 分鐘` : `🎧 每張卡聽力練習 ${reqMin} 分鐘`;
                     deckLabel.className = (summary.allDone && summary.totalCount > 0) ? 'text-emerald-700 whitespace-nowrap' : 'text-purple-700 whitespace-nowrap';
                 }
                 if (deckBadge) {
@@ -11255,7 +11280,7 @@ function renderFlashcard() {
                     const reqMin = Math.round(reqSec / 60);
                     if (prev < reqSec && next >= reqSec) {
                         forceSave = true;
-                        if (typeof showToast === 'function') showToast(`🎉 此張卡片已聽滿 ${reqMin} 分鐘！`, 'success');
+                        if (typeof showToast === 'function') showToast(`🎉 此張卡已完成聽力練習 ${reqMin} 分鐘！`, 'success');
                     }
                 }
                 updateListenTimerUI();
@@ -11889,6 +11914,12 @@ function renderSpellingCard() {
     spellInput.classList.add('border-gray-300');
     spellInput.value = '';
     spellInput.disabled = false;
+    if (typeof syncSpellSpeakBtnAccess === 'function') syncSpellSpeakBtnAccess(false);
+    // 更新現代化拼寫進度條
+    const svp = document.getElementById('spellVisualProgressBar');
+    if (svp && spellingCards.length > 0) {
+        svp.style.width = `${Math.round(((currentSpellingCardIndex + 1) / spellingCards.length) * 100)}%`;
+    }
     if (typeof bindSpellSuggestionInput === 'function') bindSpellSuggestionInput();
     if (typeof syncNativeKeyboardSuggestions === 'function') syncNativeKeyboardSuggestions(isInputHintEnabled);
     if (typeof updateSpellSuggestions === 'function') updateSpellSuggestions();
@@ -11982,6 +12013,11 @@ async function handleSpellSpeak() {
     const currentCardId = card.id;
 
     const spellSpeakBtn = document.getElementById('spellSpeakBtn');
+    if (spellSpeakBtn && spellSpeakBtn.disabled) {
+        isSpeakingProcessing = false;
+        if (typeof showToast === 'function') showToast('已關閉鍵盤提示：答完此卡後才會解鎖發音', 'info');
+        return;
+    }
     
     // 2. 遞增點擊計數與語速設定
     spellSpeakCount++;
@@ -12108,12 +12144,12 @@ async function handleSpellSubmit() {
     const cleanUserInput = clean(userInput);
     const cleanCorrectTerm = clean(correctTerm);
 
-    // 鎖定 UI
+    // 鎖定輸入框並解鎖本卡發音按鈕（關閉鍵盤提示者，至此卡練習結束才可使用發音）
     spellInput.disabled = true;
+    if (typeof syncSpellSpeakBtnAccess === 'function') syncSpellSpeakBtnAccess(true);
     if (spellSubmitBtn) spellSubmitBtn.classList.add('hidden');
     if (spellNextBtn) {
         spellNextBtn.classList.remove('hidden');
-        spellNextBtn.focus(); 
     }
 
     let isAnswerCorrect = false;
@@ -12227,10 +12263,14 @@ async function handleSpellSubmit() {
         }
     }
 
-    // 發音
-    let isOralOn = false;
-    if (typeof isPronunciationModeEnabled !== 'undefined') {
-        isOralOn = (isPronunciationModeEnabled === true || String(isPronunciationModeEnabled) === 'true');
+    // 口說練習判斷（同時比對全域變數與設定開關，避免不同步）
+    const oralToggleEl = document.getElementById('pronunciationModeToggle');
+    const isOralOn = (
+        (typeof isPronunciationModeEnabled !== 'undefined' && (isPronunciationModeEnabled === true || String(isPronunciationModeEnabled) === 'true')) ||
+        (oralToggleEl && oralToggleEl.checked === true)
+    );
+    if (isOralOn && typeof isPronunciationModeEnabled !== 'undefined') {
+        isPronunciationModeEnabled = true;
     }
 
     if (typeof pronunciationModalTimer !== 'undefined' && pronunciationModalTimer) clearTimeout(pronunciationModalTimer);
@@ -12239,11 +12279,14 @@ async function handleSpellSubmit() {
     if (isAnswerCorrect && isOralOn) {
         pronunciationModalTimer = setTimeout(() => {
             if (typeof openPronunciationModal === 'function') openPronunciationModal(originalCard);
-        }, 500);
-    } else if (!isAnswerCorrect) {
-        spellingAudioDelayTimer = setTimeout(() => {
-            speak(originalCard.term, 'en-US', true, getPlayerSpeed(), 4000).catch(err => console.warn("語音播放失敗:", err));
-        }, 300);
+        }, 180);
+    } else {
+        if (spellNextBtn) spellNextBtn.focus();
+        if (!isAnswerCorrect) {
+            spellingAudioDelayTimer = setTimeout(() => {
+                speak(originalCard.term, 'en-US', true, getPlayerSpeed(), 4000).catch(err => console.warn("語音播放失敗:", err));
+            }, 300);
+        }
     }
 
     // 存檔與 UI 更新
@@ -13499,12 +13542,14 @@ function openPronunciationModal(card) {
     micRetryCount = 0; // 重置麥克風嘗試次數
     const skipBtn = document.getElementById('skipPronunciationBtn');
     if (skipBtn) {
-        skipBtn.classList.add('hidden'); // 確保一開始是隱藏的
+        skipBtn.classList.remove('hidden'); // 允許沒麥克風或電腦使用者隨時略過，不卡死流程
     }
     // ==========================================
 
     const modal = document.getElementById('pronunciationModal');
     if (!modal) return;
+    if (modal.parentNode !== document.body) document.body.appendChild(modal);
+    modal.style.zIndex = '9999';
 
     currentPronunciationCard = card; 
 
@@ -16050,6 +16095,18 @@ function bindSpellSuggestionInput() {
     input.addEventListener('focus', () => syncNativeKeyboardSuggestions(isInputHintEnabled));
 }
 
+function syncSpellSpeakBtnAccess(cardFinished = false) {
+    const btn = document.getElementById('spellSpeakBtn');
+    if (!btn) return;
+    const allow = !!isInputHintEnabled || !!cardFinished;
+    btn.disabled = !allow;
+    btn.classList.toggle('opacity-45', !allow);
+    btn.classList.toggle('cursor-not-allowed', !allow);
+    btn.title = allow
+        ? '播放發音'
+        : '已關閉鍵盤提示：此卡練習結束後才可使用發音';
+}
+
 function applyInputHintToField(enable) {
     isInputHintEnabled = !!enable;
     const input = document.getElementById('spellInput');
@@ -16072,6 +16129,10 @@ function applyInputHintToField(enable) {
         }
     }
     if (typeof syncInputHintRowVisibility === 'function') syncInputHintRowVisibility();
+    if (typeof syncSpellSpeakBtnAccess === 'function') {
+        const inp = document.getElementById('spellInput');
+        syncSpellSpeakBtnAccess(!!(inp && inp.disabled));
+    }
     updateSpellSuggestions();
 }
 
@@ -16089,7 +16150,7 @@ function isMobileDeviceForKeyboardHint() {
 function syncInputHintRowVisibility() {
     const row = document.getElementById('inputHintSettingRow');
     if (!row) return;
-    row.classList.toggle('hidden', !isMobileDeviceForKeyboardHint());
+    row.classList.remove('hidden');
 }
 
 if (typeof document !== 'undefined') {
@@ -17457,19 +17518,17 @@ function updatePronunciationStatusDisplay() {
     // 防呆檢查
     if (!toggle || !statusText) return;
 
+    // 同步全域變數避免與開關狀態脫節
+    isPronunciationModeEnabled = !!toggle.checked;
+    window.isPronunciationModeEnabled = !!toggle.checked;
+
     // 3. 根據開關狀態改變文字與顏色
     if (toggle.checked) {
-        // [開啟狀態]
-        statusText.textContent = "口說練習啟動";
-        // 清除舊顏色，加入紫色
-        statusText.className = "text-xs font-bold text-purple-600 transition-colors";
-        console.log("狀態更新：開啟 (紫色)");
+        statusText.textContent = "🎙️ 口說練習：開";
+        statusText.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-emerald-700 shadow-sm whitespace-nowrap transition-colors";
     } else {
-        // [關閉狀態]
-        statusText.textContent = "口說練習關閉";
-        // 清除舊顏色，加入紅色
-        statusText.className = "text-xs font-bold text-red-500 transition-colors";
-        console.log("狀態更新：關閉 (紅色)");
+        statusText.textContent = "口說練習：關";
+        statusText.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/20 text-white whitespace-nowrap transition-colors";
     }
 }
 
