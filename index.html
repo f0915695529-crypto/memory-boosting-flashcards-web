@@ -1103,7 +1103,72 @@
             border-color: #cbd5e1 !important;
             color: #4b5563 !important;
         }
+        /* === UI Polish v1: Cohesive Light & Dark Surfaces === */
+        body {
+            background-color: #f1f5f9;
+            -webkit-font-smoothing: antialiased;
+        }
+        html.dark-mode body {
+            background-color: #0b1120 !important;
+        }
+        html.dark-mode #appMainHeader {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        html.dark-mode .app-brand-title {
+            color: #93c5fd !important;
+        }
+        html.dark-mode .home-action-card {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        html.dark-mode .home-action-card:hover {
+            background-color: #273549 !important;
+            border-color: #475569 !important;
+        }
+        html.dark-mode .home-action-icon-blue {
+            background-color: rgba(59, 130, 246, 0.2) !important;
+            color: #93c5fd !important;
+        }
+        html.dark-mode .home-action-icon-emerald {
+            background-color: rgba(16, 185, 129, 0.2) !important;
+            color: #6ee7b7 !important;
+        }
+        html.dark-mode .home-action-icon-slate {
+            background-color: rgba(148, 163, 184, 0.2) !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark-mode .deck-act-bookmark {
+            background-color: #b45309 !important;
+            color: #fef3c7 !important;
+        }
+        html.dark-mode .deck-act-bookmark:hover {
+            background-color: #92400e !important;
+        }
+        html.dark-mode .deck-act-select {
+            background-color: #334155 !important;
+            color: #f1f5f9 !important;
+            border: 1px solid #475569 !important;
+        }
+        html.dark-mode #cardFormContainer {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        html.dark-mode #deckListContainer > div {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        html.dark-mode #deckListContainer > div.border-emerald-500 {
+            border-color: #10b981 !important;
+        }
         /* 整合進階段狀態框的聽力練習進度條 */
+        #phaseListenWrap, .phase-listen-wrap {
+            border-top-color: rgba(15, 23, 42, 0.1) !important;
+        }
+        html.dark-mode #phaseListenWrap, html.dark-mode .phase-listen-wrap {
+            border-top-color: rgba(255, 255, 255, 0.14) !important;
+        }
         html.dark-mode .phase-listen-track {
             background-color: rgba(255, 255, 255, 0.16) !important;
         }
@@ -1390,21 +1455,20 @@
     </div>
     <div class="max-w-4xl mx-auto p-4 md:p-8 h-full">
 
-<header class="mb-6 p-4 bg-white rounded-lg shadow flex items-center gap-4 relative">
-    <img src="logo512x512.png" alt="Logo" class="w-16 h-16 sm:w-20 sm:h-20 object-contain flex-shrink-0">
+<header id="appMainHeader" class="mb-5 px-3.5 py-3 sm:px-5 sm:py-3.5 bg-white rounded-2xl shadow-sm border border-gray-200/80 flex items-center gap-3 relative">
+    <img src="logo512x512.png" alt="Logo" class="w-12 h-12 sm:w-14 sm:h-14 object-contain flex-shrink-0 rounded-xl">
     
     <div class="flex-1 min-w-0">
-        <h1 class="text-xl sm:text-3xl font-bold text-blue-600 truncate">Memory-boosting flashcards</h1>
-        <p class="text-xs sm:text-sm text-gray-500 mt-1 truncate"></p>
+        <h1 class="app-brand-title text-lg sm:text-2xl font-extrabold tracking-tight text-indigo-700 leading-tight whitespace-nowrap">Memory-Boosting</h1>
+        <p class="text-[11px] sm:text-xs font-medium text-gray-500 mt-0.5 leading-tight">長效記憶閃卡・間隔複習</p>
     </div>
 
-    <button id="importMbfDeckBtn" class="flex-shrink-0 flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 sm:px-4 sm:py-2 rounded-lg shadow transition-colors duration-200" title="選擇並匯入內建課程">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <button id="importMbfDeckBtn" class="flex-shrink-0 flex items-center gap-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white px-3 py-2 sm:px-4 sm:py-2 rounded-xl shadow-sm active:scale-[0.98] transition" title="選擇並匯入內建課程">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
-        
-        <span class="text-sm font-medium hidden sm:inline">匯入課程</span>
-        <span class="text-sm font-medium sm:hidden">匯入</span>
+        <span class="text-sm font-bold hidden sm:inline">匯入課程</span>
+        <span class="text-xs font-bold sm:hidden">匯入</span>
     </button>
 </header>
 
@@ -1422,27 +1486,33 @@
         <input type="date" id="deckDateInput" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="handleDeckDateChange(this.value)">
     </section>
 
-<section class="grid grid-cols-3 gap-3">
-        <button onclick="toggleSection('createDeckSection')" class="flex flex-col items-center justify-center p-3 rounded-xl bg-blue-200 hover:bg-blue-300 text-blue-900 border border-blue-300 transition duration-200 shadow-sm hover:shadow-md">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mb-1 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
-            <span class="text-xs font-bold">建立</span>
+<section class="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <button onclick="toggleSection('createDeckSection')" class="home-action-card group flex flex-col items-center justify-center py-3 px-2 rounded-2xl bg-white hover:bg-blue-50/70 text-gray-800 border border-gray-200/80 shadow-sm hover:shadow-md active:scale-[0.98] transition duration-200">
+            <span class="home-action-icon-blue inline-flex items-center justify-center w-10 h-10 rounded-xl bg-blue-100 text-blue-600 mb-1.5 group-hover:scale-105 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+            </span>
+            <span class="text-xs font-bold tracking-wide">建立</span>
         </button>
 
-        <button onclick="toggleSection('backupSection')" class="flex flex-col items-center justify-center p-3 rounded-xl bg-emerald-200 hover:bg-emerald-300 text-emerald-900 border border-emerald-300 transition duration-200 shadow-sm hover:shadow-md">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mb-1 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-            </svg>
-            <span class="text-xs font-bold">存取</span>
+        <button onclick="toggleSection('backupSection')" class="home-action-card group flex flex-col items-center justify-center py-3 px-2 rounded-2xl bg-white hover:bg-emerald-50/70 text-gray-800 border border-gray-200/80 shadow-sm hover:shadow-md active:scale-[0.98] transition duration-200">
+            <span class="home-action-icon-emerald inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 mb-1.5 group-hover:scale-105 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                </svg>
+            </span>
+            <span class="text-xs font-bold tracking-wide">存取</span>
         </button>
 
-        <button onclick="document.getElementById('settingsModal').classList.remove('hidden')" class="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-300 hover:bg-slate-400 text-slate-900 border border-slate-400 transition duration-200 shadow-sm hover:shadow-md">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mb-1 text-slate-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span class="text-xs font-bold">設定</span>
+        <button onclick="document.getElementById('settingsModal').classList.remove('hidden')" class="home-action-card group flex flex-col items-center justify-center py-3 px-2 rounded-2xl bg-white hover:bg-slate-50 text-gray-800 border border-gray-200/80 shadow-sm hover:shadow-md active:scale-[0.98] transition duration-200">
+            <span class="home-action-icon-slate inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 text-slate-600 mb-1.5 group-hover:scale-105 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+            </span>
+            <span class="text-xs font-bold tracking-wide">設定</span>
         </button>
     </section>
 
@@ -1546,7 +1616,7 @@
 <div id="view-deckView" class="view space-y-6">
             
             <header class="flex justify-start items-center mb-4">
-                <button id="backToDeckListBtn" class="inline-flex items-center px-4 py-2 border border-red-600 rounded-lg shadow-md text-sm font-medium text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition duration-150">
+                <button id="backToDeckListBtn" class="inline-flex items-center px-3.5 py-2 rounded-xl shadow-sm text-sm font-bold text-white bg-gradient-to-r from-rose-500 to-red-500 hover:from-rose-600 hover:to-red-600 active:scale-[0.98] transition duration-150">
                     <svg xmlns="http://www.w3.org/2000/svg" class="-ml-1 mr-2 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
@@ -1556,7 +1626,7 @@
 
             
 
- <section id="cardFormContainer" class="bg-white p-4 rounded-lg shadow-md border border-gray-200">
+ <section id="cardFormContainer" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200/80">
     <div class="flex justify-between items-center mb-2">
         <h3 id="cardFormTitle" class="text-lg font-bold text-gray-800 flex items-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500" viewBox="0 0 20 20" fill="currentColor">
@@ -1736,37 +1806,34 @@
             </button>
         </div>
 
- <!--<div id="deckPhaseStatus" class="mb-6"> -->
-    <div id="deckPhaseDisplay" class="text-2xl font-semibold mb-4 rounded-xl">> 
-        <span id="deckPhaseDisplay" class="text-base font-medium px-3 py-1 rounded-xl border transition duration-200">
+    <div class="mb-4">
+        <span id="deckPhaseDisplay" class="inline-block text-sm sm:text-base font-semibold px-3 py-1.5 rounded-full border transition duration-200">
             載入中...
         </span>
     </div>
-
-        <h2 id="currentDeckTitle" class="text-3xl font-bold mb-4"></h2>
     </div>
 
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full mb-4">
-        <button id="resetPracticeCountBtn" class="w-full bg-red-500 text-white px-4 py-3 rounded-lg font-medium text-sm sm:text-base whitespace-nowrap flex items-center justify-center hover:bg-red-600 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full mb-4">
+        <button id="resetPracticeCountBtn" class="deck-act-reset w-full bg-rose-500 hover:bg-rose-600 text-white px-3 py-2.5 rounded-xl shadow-sm font-bold text-sm whitespace-nowrap flex items-center justify-center active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
             重製練習
         </button>
 
         <button id="bookmarkUnfamiliarBtn" 
                 onclick="showBulkBookmarkOptions()" 
-                class="w-full bg-yellow-400 text-gray-900 px-4 py-3 rounded-lg font-medium text-sm sm:text-base whitespace-nowrap flex flex-col items-center justify-center leading-tight hover:bg-yellow-500 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                class="deck-act-bookmark w-full bg-amber-400 hover:bg-amber-500 text-amber-950 px-3 py-2.5 rounded-xl shadow-sm font-bold text-sm whitespace-nowrap flex flex-col items-center justify-center leading-tight active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
             <span>書籤管理</span>
-            <span class="text-[11px] font-normal opacity-90">
+            <span class="text-[11px] font-semibold opacity-80">
                 (<span id="bookmarkCountDisplay">0</span> 張)
             </span>
         </button>
                                 
-        <button id="openStudyModeModalBtn" class="w-full bg-green-600 text-white px-4 py-3 rounded-lg font-medium text-sm sm:text-base whitespace-nowrap flex items-center justify-center hover:bg-green-700 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+        <button id="openStudyModeModalBtn" class="deck-act-start w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-3 py-2.5 rounded-xl shadow-sm font-bold text-sm whitespace-nowrap flex items-center justify-center active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
             開始練習
         </button>
 
-        <button id="toggleSelectAllBtn" class="w-full bg-gray-700 text-white px-4 py-3 rounded-lg font-medium text-sm sm:text-base whitespace-nowrap flex flex-col items-center justify-center leading-tight hover:bg-gray-500 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+        <button id="toggleSelectAllBtn" class="deck-act-select w-full bg-slate-700 hover:bg-slate-800 text-white px-3 py-2.5 rounded-xl shadow-sm font-bold text-sm whitespace-nowrap flex flex-col items-center justify-center leading-tight active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
             全選
-            <span class="text-[11px] font-normal opacity-90">(<span id="selectAllCardTotalCount">0</span> 張)</span> 
+            <span class="text-[11px] font-semibold opacity-85">(<span id="selectAllCardTotalCount">0</span> 張)</span> 
         </button>
         
          <!--  
@@ -8235,8 +8302,8 @@ function updateCurrentDeckDisplay() {
     displayElement.innerHTML = status.label + nqLineHTML + listenLineHTML;
 
     // 5. 更新樣式
-    const radiusClass = (nqLineHTML || listenLineHTML) ? 'rounded-2xl py-2' : 'rounded-full py-1';
-    const baseClasses = `text-base font-medium px-3 ${radiusClass} border transition duration-200`;
+    const radiusClass = (nqLineHTML || listenLineHTML) ? 'rounded-2xl py-2.5 px-3.5 block w-full' : 'rounded-full py-1 px-3 inline-block';
+    const baseClasses = `text-sm sm:text-base font-semibold ${radiusClass} border transition duration-200`;
     displayElement.className = `${baseClasses} ${status.colorClass}`;
 
     console.log(`LOG: 已更新課程顯示階段為: ${status.label} (${status.colorClass})`);
@@ -8424,7 +8491,7 @@ function renderDeckList() {
         const activePhaseForBorder = deck.learningPhase || 0;
         const isDeckFullyCompleted = activePhaseForBorder >= 9;
         const deckElement = document.createElement('div');
-        deckElement.className = `bg-white p-4 rounded-lg shadow cursor-pointer hover:bg-blue-50 transition duration-200 flex justify-between items-start min-w-0 ${isDeckFullyCompleted ? 'border-2 border-green-500' : ''}`;
+        deckElement.className = `bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border cursor-pointer hover:bg-blue-50/40 transition-all duration-200 flex justify-between items-start min-w-0 ${isDeckFullyCompleted ? 'border-2 border-emerald-500' : 'border-gray-200/80'}`;
         
         const infoDiv = document.createElement('div');
         infoDiv.className = 'flex-1 min-w-0'; 
@@ -9454,8 +9521,8 @@ function renderCardList() {
         // 圖片
         const IMAGE_THUMBNAIL_SIZE_CLASS = "w-20 h-20 sm:w-32 sm:h-32 md:w-40 md:h-40 lg:w-48 lg:h-48";
         const imageHtml = card.imageUrl 
-            ? `<div class="${IMAGE_THUMBNAIL_SIZE_CLASS} mr-4 flex items-center justify-center rounded-lg shadow-md bg-gray-100 overflow-hidden"><img src="${card.imageUrl}" alt="Image" class="max-h-full max-w-full object-contain" onerror="this.parentElement.style.display='none';"></div>`
-            : `<div class="${IMAGE_THUMBNAIL_SIZE_CLASS} bg-gray-200 flex items-center justify-center rounded-lg mr-4 text-gray-500 text-sm">無圖</div>`;
+            ? `<div class="${IMAGE_THUMBNAIL_SIZE_CLASS} mr-3 sm:mr-4 flex-shrink-0 flex items-center justify-center rounded-xl shadow-sm bg-gray-100 overflow-hidden"><img src="${card.imageUrl}" alt="Image" class="max-h-full max-w-full object-contain" onerror="this.parentElement.style.display='none';"></div>`
+            : `<div class="${IMAGE_THUMBNAIL_SIZE_CLASS} mr-4 flex-shrink-0 bg-gray-200 hidden sm:flex items-center justify-center rounded-xl text-gray-500 text-sm">無圖</div>`;
 
         // 🎨 Term 變色處理
        const coloredTermHtml = formatTermBasedOnExample(card.term, card.exampleSentence, card.phonetics);
@@ -12816,7 +12883,7 @@ function renderDailyStatsUI() {
     container.className = "mb-6";
 
     const card = document.createElement('div');
-    card.className = "bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 transition-all duration-200 hover:shadow-md";
+    card.className = "bg-white rounded-2xl shadow-sm border border-gray-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 transition-all duration-200 hover:shadow-md";
 
     card.innerHTML = `
         <div class="flex items-center gap-3 w-full sm:w-auto">
@@ -20306,7 +20373,7 @@ function buildPhaseListenProgressHTML(deck, isInner = true) {
     const lblId = isInner ? 'id="phaseListenLabel"' : '';
     const cntId = isInner ? 'id="phaseListenText"' : '';
     const barId = isInner ? 'id="phaseListenBar"' : '';
-    const mtCls = isInner ? 'mt-2 pt-2 border-t border-current/15' : 'mt-1.5 pt-1.5 border-t border-current/15';
+    const mtCls = isInner ? 'phase-listen-wrap mt-2 pt-2 border-t' : 'phase-listen-wrap mt-1.5 pt-1.5 border-t';
     return `<div ${idPrefix} class="${mtCls} space-y-1 text-[11px] font-bold">
         <div class="flex items-center justify-between gap-2">
             <span ${lblId} class="phase-listen-label ${textCls} whitespace-nowrap">${labelTxt}</span>
@@ -20324,16 +20391,9 @@ function buildUnifiedNounQuizPillHTML(nqInfo, interactive = false) {
     const stateCls = state === 'pass'
         ? 'nq-state-pass'
         : (state === 'pending' ? 'nq-state-pending' : (state === 'skip' ? 'nq-state-skip' : 'nq-state-info'));
-    const labelTxt = state === 'pass'
-        ? '📝 名詞快刷／挖空（點此再刷）'
-        : (state === 'skip' ? '📝 名詞快刷／挖空' : '📝 名詞快刷／挖空（點此去練習）');
-    const inner = `<span>${labelTxt}</span><span class="h-3 w-px bg-current opacity-35 hidden sm:inline-block"></span><span class="font-mono whitespace-nowrap">${nqInfo.text}</span>`;
-    const baseCls = `nq-unified-pill ${stateCls} inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold shadow-sm transition`;
-    if (interactive) {
-        const clickAttr = state === 'skip' ? '' : 'onclick="event.stopPropagation(); openNounQuizDirectFromDeck()"';
-        return `<div class="mt-1.5 flex justify-start"><button type="button" id="deckPhaseNqLine" ${clickAttr} class="${baseCls} active:scale-[0.99]">${inner}</button></div>`;
-    }
-    return `<div class="mt-1.5 flex justify-start"><span class="${baseCls}">${inner}</span></div>`;
+    const baseCls = `nq-unified-pill ${stateCls} inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold shadow-sm whitespace-nowrap`;
+    const idAttr = interactive ? 'id="deckPhaseNqLine"' : '';
+    return `<div class="mt-1.5 flex justify-start"><span ${idAttr} class="${baseCls}">${nqInfo.text}</span></div>`;
 }
 
 function getDeckNounQuizBadgeHTML(deck) {
