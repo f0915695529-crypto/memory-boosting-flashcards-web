@@ -461,10 +461,22 @@
             color: #ffffff !important;
             border-color: #60a5fa !important;
         }
-        html.dark-mode #ttsVoiceSelect {
+        html.dark-mode #ttsVoiceSelect,
+        html.dark-mode #ttsVoiceSelect2 {
             background-color: #0f172a !important;
             border-color: #475569 !important;
             color: #f1f5f9 !important;
+        }
+        html.dark-mode .tts-slot-label {
+            color: #cbd5e1 !important;
+        }
+        html.dark-mode #ttsVoiceRandomStatus.is-active {
+            background-color: rgba(88, 28, 135, 0.35) !important;
+            border-color: #a855f7 !important;
+            color: #e9d5ff !important;
+        }
+        html.dark-mode #ttsVoiceRandomStatus.is-idle {
+            color: #94a3b8 !important;
         }
         html.dark-mode #androidTtsGuideCard {
             background-color: #1e293b !important;
@@ -495,10 +507,16 @@
             border-color: #38bdf8 !important;
             color: #e0f2fe !important;
         }
-        html.dark-mode #ttsVoicePreviewBtn {
+        html.dark-mode #ttsVoicePreviewBtn,
+        html.dark-mode #ttsVoicePreviewBtn2 {
             background-color: rgba(88, 28, 135, 0.45) !important;
             border-color: #a855f7 !important;
             color: #e9d5ff !important;
+        }
+        html.dark-mode #ttsVoicePreviewBtn2:disabled {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #64748b !important;
         }
         /* 拼寫模式內建鍵盤文字建議列夜間模式 */
         html.dark-mode #spellSuggestionBar {
@@ -2191,16 +2209,29 @@
                 </div>
                 <div class="min-w-0">
                     <p class="text-gray-700 font-medium">英文發音語音</p>
-                    <p id="ttsVoiceSubLabel" class="text-xs text-gray-400">預設自動挑選最自然語音（Edge Natural ＞ Google）</p>
+                    <p id="ttsVoiceSubLabel" class="text-xs text-gray-400">預設自動挑選最自然語音（選兩個聲音即隨機播放）</p>
                 </div>
             </div>
             <span id="ttsVoiceAndroidArrow" class="hidden flex-shrink-0 text-xs font-bold text-sky-600 whitespace-nowrap">設定教學 ›</span>
         </div>
-        <div id="ttsVoiceBrowserControls" class="flex items-center gap-2">
-            <select id="ttsVoiceSelect" onchange="setPreferredTtsVoiceName(this.value)" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-medium text-gray-700 focus:ring-2 focus:ring-purple-400 outline-none">
-                <option value="">自動（優先 Natural / 最自然語音）</option>
-            </select>
-            <button type="button" id="ttsVoicePreviewBtn" onclick="previewSelectedTtsVoice()" class="flex-shrink-0 px-3 py-2 rounded-lg border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-bold transition whitespace-nowrap">試聽</button>
+        <div id="ttsVoiceBrowserControls" class="space-y-2">
+            <div class="flex items-center gap-2">
+                <span class="tts-slot-label flex-shrink-0 w-10 text-[11px] font-bold text-gray-500">聲音 1</span>
+                <select id="ttsVoiceSelect" onchange="setPreferredTtsVoiceName(this.value)" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-medium text-gray-700 focus:ring-2 focus:ring-purple-400 outline-none">
+                    <option value="">自動（優先 Natural / 最自然語音）</option>
+                </select>
+                <button type="button" id="ttsVoicePreviewBtn" onclick="previewTtsVoiceSlot(1)" class="flex-shrink-0 px-3 py-2 rounded-lg border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-bold transition whitespace-nowrap">試聽</button>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="tts-slot-label flex-shrink-0 w-10 text-[11px] font-bold text-gray-500">聲音 2</span>
+                <select id="ttsVoiceSelect2" onchange="setPreferredTtsVoiceName2(this.value)" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-medium text-gray-700 focus:ring-2 focus:ring-purple-400 outline-none">
+                    <option value="">不使用（只用聲音 1）</option>
+                </select>
+                <button type="button" id="ttsVoicePreviewBtn2" onclick="previewTtsVoiceSlot(2)" disabled class="flex-shrink-0 px-3 py-2 rounded-lg border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold transition whitespace-nowrap">試聽</button>
+            </div>
+            <div id="ttsVoiceRandomStatus" class="is-idle text-[11px] text-gray-400 px-1">
+                聲音 2 可留空（只用聲音 1）；選擇兩個不同聲音會自動隨機播放
+            </div>
         </div>
         <div id="ttsVoiceAndroidGuide" class="hidden rounded-lg bg-sky-50 border border-sky-200 px-3 py-2 text-xs text-sky-900 flex items-center justify-between gap-2">
             <span>📱 Android 使用手機系統語音，點此查看各品牌更換人聲教學</span>
@@ -13990,9 +14021,14 @@ function handleSpellingFinish() {
 
         // 修正: 新增 timeoutMs 參數，並修復 onend/onerror 處理
 const TTS_VOICE_PREF_KEY = 'mbf_tts_voice_en_v1';
+const TTS_VOICE_PREF_2_KEY = 'mbf_tts_voice_en_v2';
 
 function getPreferredTtsVoiceName() {
     try { return localStorage.getItem(TTS_VOICE_PREF_KEY) || ''; } catch { return ''; }
+}
+
+function getPreferredTtsVoiceName2() {
+    try { return localStorage.getItem(TTS_VOICE_PREF_2_KEY) || ''; } catch { return ''; }
 }
 
 function scoreTtsVoice(voice, targetLang) {
@@ -14017,20 +14053,7 @@ function scoreTtsVoice(voice, targetLang) {
     return score;
 }
 
-function pickBestTtsVoice(lang = 'en-US') {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
-    const voices = window.speechSynthesis.getVoices() || [];
-    if (voices.length === 0) return null;
-
-    const lowerLang = String(lang || '').toLowerCase();
-    if (lowerLang.startsWith('en')) {
-        const pref = getPreferredTtsVoiceName();
-        if (pref) {
-            const matched = voices.find(v => v.name === pref);
-            if (matched) return matched;
-        }
-    }
-
+function pickBestAutoTtsVoice(voices, lang = 'en-US') {
     let best = null;
     let bestScore = -9999;
     for (const v of voices) {
@@ -14041,6 +14064,31 @@ function pickBestTtsVoice(lang = 'en-US') {
         }
     }
     return best;
+}
+
+function pickBestTtsVoice(lang = 'en-US', forceSlot = 0) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (voices.length === 0) return null;
+
+    const lowerLang = String(lang || '').toLowerCase();
+    if (lowerLang.startsWith('en')) {
+        const pref1 = getPreferredTtsVoiceName();
+        const pref2 = getPreferredTtsVoiceName2();
+        const v1 = pref1 ? (voices.find(v => v.name === pref1) || null) : null;
+        const v2 = pref2 ? (voices.find(v => v.name === pref2) || null) : null;
+        const resolved1 = v1 || pickBestAutoTtsVoice(voices, lang);
+
+        if (forceSlot === 1) return resolved1;
+        if (forceSlot === 2) return v2;
+
+        if (resolved1 && v2 && resolved1.name !== v2.name) {
+            return (Math.random() < 0.5) ? resolved1 : v2;
+        }
+        return resolved1;
+    }
+
+    return pickBestAutoTtsVoice(voices, lang);
 }
 
 function isAndroidNativeTtsMode() {
@@ -14065,14 +14113,14 @@ function syncTtsVoicePlatformUI() {
     if (subLabel) {
         subLabel.textContent = isAndroidNative
             ? '點擊查看 Android 各品牌更換人聲教學'
-            : '預設自動挑選最自然語音（Edge Natural ＞ Google）';
+            : '預設自動挑選最自然語音（選兩個聲音即隨機播放）';
     }
     return isAndroidNative;
 }
 
 function handleTtsVoiceRowClick(event) {
     if (!isAndroidNativeTtsMode()) return;
-    if (event && event.target && (event.target.closest('#ttsVoiceSelect') || event.target.closest('#ttsVoicePreviewBtn'))) return;
+    if (event && event.target && (event.target.closest('#ttsVoiceSelect') || event.target.closest('#ttsVoiceSelect2') || event.target.closest('#ttsVoicePreviewBtn') || event.target.closest('#ttsVoicePreviewBtn2'))) return;
     openAndroidTtsGuideModal();
 }
 
@@ -14093,10 +14141,42 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+function formatTtsVoiceOptionLabel(v) {
+    const lower = String(v.name || '').toLowerCase();
+    const tag = (lower.includes('natural') || lower.includes('neural')) ? '★ ' : (lower.includes('google') ? '◆ ' : '');
+    const cleanName = String(v.name || '').replace(/^Microsoft\s+/i, '');
+    return `${tag}${cleanName} (${v.lang})`;
+}
+
+function updateTtsRandomStatusUI(sorted) {
+    const statusEl = document.getElementById('ttsVoiceRandomStatus');
+    const previewBtn2 = document.getElementById('ttsVoicePreviewBtn2');
+    const pref1 = getPreferredTtsVoiceName();
+    const pref2 = getPreferredTtsVoiceName2();
+    const v2Matched = !!(pref2 && sorted.some(v => v.name === pref2));
+    if (previewBtn2) previewBtn2.disabled = !v2Matched;
+    if (!statusEl) return;
+
+    const v1Resolved = v2Matched ? pickBestTtsVoice('en-US', 1) : null;
+    const isRandomActive = !!(v2Matched && v1Resolved && v1Resolved.name !== pref2);
+
+    if (isRandomActive) {
+        statusEl.className = 'is-active text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-700';
+        statusEl.textContent = '🎲 已開啟雙聲音隨機播放（每次發音隨機選聲音 1 或聲音 2）';
+    } else if (v2Matched && (!v1Resolved || v1Resolved.name === pref2)) {
+        statusEl.className = 'is-idle text-[11px] text-amber-600 px-1';
+        statusEl.textContent = '聲音 1 與聲音 2 目前相同，請選不同聲音才會隨機播放';
+    } else {
+        statusEl.className = 'is-idle text-[11px] text-gray-400 px-1';
+        statusEl.textContent = '聲音 2 可留空（只用聲音 1）；選擇兩個不同聲音會自動隨機播放';
+    }
+}
+
 function populateTtsVoiceSelect() {
     const isNative = syncTtsVoicePlatformUI();
     if (isNative) return;
     const sel = document.getElementById('ttsVoiceSelect');
+    const sel2 = document.getElementById('ttsVoiceSelect2');
     if (!sel || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     const voices = (window.speechSynthesis.getVoices() || []).filter(v => String(v.lang || '').toLowerCase().startsWith('en'));
     const sorted = voices
@@ -14104,7 +14184,8 @@ function populateTtsVoiceSelect() {
         .sort((a, b) => scoreTtsVoice(b, 'en-US') - scoreTtsVoice(a, 'en-US') || String(a.name).localeCompare(String(b.name)));
 
     const pref = getPreferredTtsVoiceName();
-    const autoBest = pickBestTtsVoice('en-US');
+    const pref2 = getPreferredTtsVoiceName2();
+    const autoBest = pickBestAutoTtsVoice(voices, 'en-US');
     const autoLabel = autoBest
         ? `自動（目前：${autoBest.name.replace(/^Microsoft\s+/i, '').replace(/\s+-\s+English.*$/i, '')}）`
         : '自動（優先 Natural / 最自然語音）';
@@ -14118,15 +14199,28 @@ function populateTtsVoiceSelect() {
     sorted.forEach(v => {
         const opt = document.createElement('option');
         opt.value = v.name;
-        const lower = String(v.name || '').toLowerCase();
-        const tag = (lower.includes('natural') || lower.includes('neural')) ? '★ ' : (lower.includes('google') ? '◆ ' : '');
-        const cleanName = String(v.name || '').replace(/^Microsoft\s+/i, '');
-        opt.textContent = `${tag}${cleanName} (${v.lang})`;
+        opt.textContent = formatTtsVoiceOptionLabel(v);
         sel.appendChild(opt);
     });
+    sel.value = (pref && sorted.some(v => v.name === pref)) ? pref : '';
 
-    if (pref && sorted.some(v => v.name === pref)) sel.value = pref;
-    else sel.value = '';
+    if (sel2) {
+        sel2.innerHTML = '';
+        const noneOpt = document.createElement('option');
+        noneOpt.value = '';
+        noneOpt.textContent = '不使用（只用聲音 1）';
+        sel2.appendChild(noneOpt);
+
+        sorted.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v.name;
+            opt.textContent = formatTtsVoiceOptionLabel(v);
+            sel2.appendChild(opt);
+        });
+        sel2.value = (pref2 && sorted.some(v => v.name === pref2)) ? pref2 : '';
+    }
+
+    updateTtsRandomStatusUI(sorted);
 }
 
 function setPreferredTtsVoiceName(name) {
@@ -14136,12 +14230,39 @@ function setPreferredTtsVoiceName(name) {
     } catch {}
     populateTtsVoiceSelect();
     if (typeof showToast === 'function') {
-        showToast(name ? `已切換發音語音：${name.replace(/^Microsoft\s+/i, '')}` : '已切回自動挑選最自然語音', 'info');
+        showToast(name ? `已設定聲音 1：${name.replace(/^Microsoft\s+/i, '')}` : '聲音 1 已切回自動挑選最自然語音', 'info');
     }
 }
 
+function setPreferredTtsVoiceName2(name) {
+    try {
+        if (name) localStorage.setItem(TTS_VOICE_PREF_2_KEY, name);
+        else localStorage.removeItem(TTS_VOICE_PREF_2_KEY);
+    } catch {}
+    populateTtsVoiceSelect();
+    if (typeof showToast === 'function') {
+        if (!name) {
+            showToast('已關閉聲音 2（只使用聲音 1）', 'info');
+        } else {
+            const v1 = pickBestTtsVoice('en-US', 1);
+            if (v1 && v1.name !== name) {
+                showToast(`已開啟雙聲音隨機播放（聲音 2：${name.replace(/^Microsoft\s+/i, '')}）`, 'info');
+            } else {
+                showToast(`已設定聲音 2：${name.replace(/^Microsoft\s+/i, '')}`, 'info');
+            }
+        }
+    }
+}
+
+function previewTtsVoiceSlot(slot = 1) {
+    const sample = slot === 2
+        ? 'Almost! I just need to check my carry-on bag one last time.'
+        : 'Hey! Are you all packed for your flight tomorrow?';
+    speak(sample, 'en-US', true, null, 0, slot).catch(() => {});
+}
+
 function previewSelectedTtsVoice() {
-    speak('Hey! Are you all packed for your flight tomorrow?', 'en-US', true).catch(() => {});
+    previewTtsVoiceSlot(1);
 }
 
 if (typeof document !== 'undefined') {
@@ -14160,7 +14281,7 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     } catch {}
 }
 
-function speak(text, lang = 'en-US', interrupt = true, rate = null, timeoutMs = 0) {
+function speak(text, lang = 'en-US', interrupt = true, rate = null, timeoutMs = 0, forceVoiceSlot = 0) {
     const effectiveRate = (rate === null || rate === undefined || Number.isNaN(Number(rate)))
         ? (typeof getPlayerSpeed === 'function' ? getPlayerSpeed() : DEFAULT_TTS_RATE)
         : Number(rate);
@@ -14267,8 +14388,8 @@ function speak(text, lang = 'en-US', interrupt = true, rate = null, timeoutMs = 
                 utterance.onend = () => safeResolve();
                 utterance.onerror = () => safeResolve();
                 
-                // 智慧挑選最自然語音（支援手動指定 + Edge Natural Neural > Google > Apple Enhanced）
-                const bestVoice = (typeof pickBestTtsVoice === 'function') ? pickBestTtsVoice(lang) : null;
+                // 智慧挑選最自然語音（支援雙聲音隨機播放 + 試聽指定槽位）
+                const bestVoice = (typeof pickBestTtsVoice === 'function') ? pickBestTtsVoice(lang, forceVoiceSlot) : null;
                 if (bestVoice) utterance.voice = bestVoice;
                 window.speechSynthesis.speak(utterance);
             } else {
