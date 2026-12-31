@@ -7,7 +7,6 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#4f46e5">
     <link rel="apple-touch-icon" href="logo512x512.png">
-    <script type="text/javascript" src="cordova.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="lib/localforage.min.js"></script>
     <script src="beginner_comm_w1.js"></script>
@@ -461,11 +460,6 @@
             background-color: #3b82f6 !important;
             color: #ffffff !important;
             border-color: #60a5fa !important;
-        }
-        html.dark-mode #inputHintSystemNote {
-            background-color: rgba(120, 53, 15, 0.35) !important;
-            border-color: #f59e0b !important;
-            color: #fef3c7 !important;
         }
         html.dark-mode #ttsVoiceSelect {
             background-color: #0f172a !important;
@@ -2109,7 +2103,7 @@
         </label>
     </div>
 
-    <div class="flex items-center justify-between p-4 border-t border-gray-100">
+    <div id="inputHintSettingRow" class="flex items-center justify-between p-4 border-t border-gray-100">
         <div class="flex items-center gap-3">
             <div class="p-2 bg-blue-100 rounded-lg text-blue-600">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -2126,10 +2120,6 @@
             <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
         </label>
     </div>
-    <div id="inputHintSystemNote" class="hidden mx-4 mb-3 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800 leading-relaxed">
-        💡 部分手機鍵盤（如 Gboard、三星鍵盤）仍可能強制顯示預測文字；建議同時前往 <strong>設備系統設定 → 鍵盤</strong> 關閉「文字建議／預測輸入」。
-    </div>
-
     <div class="flex items-center justify-between p-4 border-t border-gray-100">
         <div class="flex items-center gap-3">
             <div class="p-2 bg-indigo-100 rounded-lg text-indigo-600">
@@ -15306,9 +15296,30 @@ function applyInputHintToField(enable) {
             syncNativeKeyboardSuggestions(isInputHintEnabled);
         }
     }
-    const noteEl = document.getElementById('inputHintSystemNote');
-    if (noteEl) noteEl.classList.toggle('hidden', isInputHintEnabled);
+    if (typeof syncInputHintRowVisibility === 'function') syncInputHintRowVisibility();
     updateSpellSuggestions();
+}
+
+function isMobileDeviceForKeyboardHint() {
+    if (typeof window !== 'undefined' && typeof window.__FORCE_MOBILE_HINT === 'boolean') {
+        return window.__FORCE_MOBILE_HINT;
+    }
+    if (typeof cordova !== 'undefined' || typeof TTS !== 'undefined') return true;
+    const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+    if (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return true;
+    return false;
+}
+
+function syncInputHintRowVisibility() {
+    const row = document.getElementById('inputHintSettingRow');
+    if (!row) return;
+    row.classList.toggle('hidden', !isMobileDeviceForKeyboardHint());
+}
+
+if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', syncInputHintRowVisibility);
+    document.addEventListener('deviceready', syncInputHintRowVisibility, false);
 }
 // 💡 2. 主要啟動函數：檢查並請求權限
 async function initAppStartup() {
