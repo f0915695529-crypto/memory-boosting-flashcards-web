@@ -471,6 +471,27 @@
             color: #ffffff !important;
             border-color: #60a5fa !important;
         }
+        html.dark-mode #processingModalCard {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        html.dark-mode #processingTitle {
+            color: #f8fafc !important;
+        }
+        html.dark-mode #processingSubtitle,
+        html.dark-mode #processingDetail,
+        html.dark-mode #processingPctWrap {
+            color: #cbd5e1 !important;
+        }
+        html.dark-mode #processingTrack {
+            background-color: #334155 !important;
+        }
+        html.dark-mode #processingTip {
+            background-color: rgba(120, 53, 15, 0.35) !important;
+            border-color: #f59e0b !important;
+            color: #fef3c7 !important;
+        }
         html.dark-mode #calendarModal > div,
         html.dark-mode #calendarDateDetailModal > div {
             background-color: #1e293b !important;
@@ -1283,21 +1304,7 @@
             <input type="file" id="xlsxFileInput" multiple accept=".csv, .xlsx, .xls, .zip, image/*" class="hidden" onchange="handleFileSelect(event)">
             <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition duration-200">建立</button>
         </form>
-            <div id="processingModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-[9999]" style="z-index: 9999;">
-            <div id="processingModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-[9999]" style="z-index: 9999;">
-                <div class="bg-white rounded-xl p-6 w-[90%] max-w-sm shadow-2xl">
-                    <h3 id="processingTitle" class="text-lg font-bold text-gray-800 mb-4 text-center">處理中...</h3>
-                    
-                    <div class="w-full bg-gray-200 rounded-full h-4 mb-2 overflow-hidden">
-                        <div id="processingBar" class="bg-blue-600 h-4 rounded-full transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                    
-                    <div class="text-right text-xs text-gray-500 font-mono">
-                        <span id="processingCount">0</span>%
-                    </div>
-                </div>
-            </div>
-            </div>
+
     </section>
 
 <section id="backupSection" class="hidden bg-white p-6 rounded-lg shadow-md border-l-4 border-green-500 transition-all duration-300">
@@ -6070,36 +6077,47 @@ function setFileNameStyle(element, status) {
     }
 }
 
-function showProcessingModal(total, title = "正在處理檔案...") {
+function showProcessingModal(total, title = "正在處理檔案...", subtitle = "請稍候，正在準備資料…") {
     const modal = document.getElementById('processingModal');
     const titleEl = document.getElementById('processingTitle');
-    
-    // ✅ 修正：ID 需與 HTML 中的 'processingBar' 匹配
+    const subEl = document.getElementById('processingSubtitle');
+    const detailEl = document.getElementById('processingDetail');
     const bar = document.getElementById('processingBar');
-    
-    // ✅ 修正：ID 需與 HTML 中的 'processingCount' 匹配
     const countEl = document.getElementById('processingCount');
-    
-    const totalEl = document.getElementById('processingTotal');
 
     if (modal) {
+        if (modal.parentNode !== document.body) document.body.appendChild(modal);
         if (titleEl) titleEl.textContent = title;
+        if (subEl) subEl.textContent = subtitle || '';
+        if (detailEl) detailEl.textContent = (total && total > 0) ? `0 / ${total}` : '';
         if (bar) bar.style.width = '0%';
         if (countEl) countEl.textContent = '0';
-        if (totalEl) totalEl.textContent = total;
-        
+
+        modal.style.display = 'flex';
+        modal.style.zIndex = '99999';
         modal.classList.remove('hidden');
-        modal.classList.add('flex'); 
+        modal.classList.add('flex');
     }
 }
 
-function updateProcessingProgress(percent, total) {
+function updateProcessingProgress(current, total = null, subtitle = null, detailText = null) {
     const bar = document.getElementById('processingBar');
     const countEl = document.getElementById('processingCount');
-    
-    // 防呆
-    if (bar) bar.style.width = `${percent}%`;
-    if (countEl) countEl.textContent = Math.floor(percent);
+    const subEl = document.getElementById('processingSubtitle');
+    const detailEl = document.getElementById('processingDetail');
+
+    let pct = 0;
+    if (typeof total === 'number' && total > 0) {
+        pct = Math.max(0, Math.min(100, (Number(current || 0) / total) * 100));
+        if (detailEl) detailEl.textContent = detailText !== null ? detailText : `${Math.min(Math.floor(current || 0), total)} / ${total}`;
+    } else {
+        pct = Math.max(0, Math.min(100, Number(current || 0)));
+        if (detailEl && detailText !== null) detailEl.textContent = detailText;
+    }
+
+    if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+    if (countEl) countEl.textContent = Math.round(pct);
+    if (subEl && subtitle !== null) subEl.textContent = subtitle;
 }
 
 function hideProcessingModal() {
@@ -6107,6 +6125,7 @@ function hideProcessingModal() {
     if (modal) {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
+        modal.style.display = 'none';
     }
 }
 async function handleCreateDeckFormSubmit(event) {
@@ -6143,9 +6162,9 @@ async function handleCreateDeckFormSubmit(event) {
     }
 
     // 1. 顯示初始狀態
-    showProcessingModal(0, "正在解析檔案...");
-    const processingTotalEl = document.getElementById('processingTotal');
-    if (processingTotalEl) processingTotalEl.textContent = "?";
+    showProcessingModal(0, "正在匯入 XLSX/CSV 課程...", "正在讀取並解析檔案…");
+    updateProcessingProgress(5, null, "正在讀取並解析檔案…", "");
+    await new Promise(r => setTimeout(r, 30));
 
     let excelFileObj = null; 
     let imageMap = {};       
@@ -6234,7 +6253,14 @@ async function handleCreateDeckFormSubmit(event) {
         const newDeckId = generateUniqueId();
         const totalCards = validJsonData.length;
         
-        showProcessingModal(totalCards, "正在分批處理圖片與資料...");
+        const imgCountInMap = Object.keys(imageMap).length;
+        showProcessingModal(
+            totalCards,
+            "正在匯入 XLSX/CSV 課程...",
+            imgCountInMap > 0 ? `偵測到 ${imgCountInMap} 張圖片，正在分批壓縮與建立卡片…` : "正在分批建立卡片資料…"
+        );
+        updateProcessingProgress(0, totalCards);
+        await new Promise(r => setTimeout(r, 20));
         
         const BATCH_SIZE = 10; 
         let processedCount = 0;
@@ -6314,7 +6340,8 @@ async function handleCreateDeckFormSubmit(event) {
         }
         
         // --- 存檔階段 ---
-        updateProcessingProgress(totalCards, totalCards);
+        updateProcessingProgress(totalCards, totalCards, "正在儲存課程資料…", `${totalCards} / ${totalCards}`);
+        await new Promise(r => setTimeout(r, 30));
         const newDeck = {
             id: newDeckId,
             title: deckTitle,
@@ -17102,12 +17129,11 @@ async function processImportJson(jsonContent, fileName) {
 
     // 1. UI 處理：顯示讀取遮罩
     const pModal = document.getElementById('processingModal');
-    if (pModal) {
-        if (pModal.parentNode !== document.body) document.body.appendChild(pModal);
-        pModal.classList.remove('hidden');
-        pModal.style.display = 'flex';
-        pModal.style.zIndex = '99999';
+    if (typeof showProcessingModal === 'function') {
+        showProcessingModal(0, "正在匯入課程備份...", "正在同步並保護今日學習紀錄…");
+        updateProcessingProgress(35, null, "正在同步並保護今日學習紀錄…", "");
     }
+    await new Promise(r => setTimeout(r, 25));
 
     try {
         // ============================================================
@@ -17166,6 +17192,10 @@ async function processImportJson(jsonContent, fileName) {
         // ============================================================
         // 🔄 STEP 2: 載入 JSON
         // ============================================================
+        if (typeof updateProcessingProgress === 'function') {
+            updateProcessingProgress(55, null, "正在解析課程與卡片資料（含圖片）…", "");
+        }
+        await new Promise(r => setTimeout(r, 20));
         const data = JSON.parse(jsonContent);
 
         // 刪除匯入檔中的統計，防止污染
@@ -17207,10 +17237,18 @@ async function processImportJson(jsonContent, fileName) {
         const KEY_DECKS = (typeof LS_DECKS_KEY !== 'undefined') ? LS_DECKS_KEY : 'appData';
         const KEY_CARDS = (typeof LS_CARDS_KEY !== 'undefined') ? LS_CARDS_KEY : 'allCards';
 
+        const totalDeckCnt = Array.isArray(window.decks) ? window.decks.length : 0;
+        if (typeof updateProcessingProgress === 'function') {
+            updateProcessingProgress(80, null, "正在寫入資料庫（圖片較多時請耐心等候）…", totalDeckCnt ? `共 ${totalDeckCnt} 個學習集` : "");
+        }
+        await new Promise(r => setTimeout(r, 20));
         // 🛡️ 先確保課程與卡片完整寫入成功，最後才更新標題，避免「只有名稱更新沒有課程」
         await localforage.setItem(KEY_DECKS, window.decks);
         await localforage.setItem(KEY_CARDS, window.allCards);
         const verifyDecks2 = await localforage.getItem(KEY_DECKS);
+        if (typeof updateProcessingProgress === 'function') {
+            updateProcessingProgress(100, null, "匯入完成！正在重新整理…", totalDeckCnt ? `${totalDeckCnt} / ${totalDeckCnt} 集` : "");
+        }
         if (!Array.isArray(verifyDecks2) || verifyDecks2.length !== window.decks.length) {
             throw new Error('課程資料寫入驗證失敗，請勿關閉頁面並重試。');
         }
@@ -18669,7 +18707,11 @@ async function importSelectedCourse(courseKey) {
     closeCourseSelectModal();
 
     try {
-        if (typeof showProcessingModal === 'function') showProcessingModal(0, `正在讀取「${course.title}」...`);
+        if (typeof showProcessingModal === 'function') {
+            showProcessingModal(0, `正在匯入內建課程...`, `正在讀取「${course.title}」…`);
+            updateProcessingProgress(8, null, `正在讀取「${course.title}」…`, '');
+        }
+        await new Promise(r => setTimeout(r, 30));
 
         // 2. 讀取 JSON 檔案 (優先 fetch，若 file:// 遇 CORS 限制則使用內建備援)
         const fileName = course.fileName;
@@ -18787,6 +18829,10 @@ async function importSelectedCourse(courseKey) {
                 dbDecks.push(newDeck);
                 dbCards[newId] = newCards;
                 successCount++;
+                if (typeof updateProcessingProgress === 'function') {
+                    const pct = 15 + Math.round(((i + 1) / decksToImport.length) * 70);
+                    updateProcessingProgress(pct, null, `正在匯入：${newDeck.title}`, `${i + 1} / ${decksToImport.length} 集`);
+                }
                 
                 await new Promise(r => setTimeout(r, 2)); 
             } catch (err) {
@@ -18798,6 +18844,9 @@ async function importSelectedCourse(courseKey) {
         // 💾 寫入與刷新
         // ============================================================
         console.log(`💾 正在寫入資料庫...`);
+        if (typeof updateProcessingProgress === 'function') {
+            updateProcessingProgress(92, null, "正在寫入資料庫與驗證課程…", `${successCount} / ${decksToImport.length} 集`);
+        }
         const courseAppTitle = (course && course.title) ? course.title : '我的課程列表';
         await localforage.setItem(REAL_DECK_KEY, dbDecks);
         await localforage.setItem(REAL_CARD_KEY, dbCards);
@@ -20240,5 +20289,27 @@ document.addEventListener('keydown', (e) => {
 });
 
     </script>
+<div id="processingModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4" style="z-index: 99999;">
+    <div id="processingModalCard" class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-2xl border border-gray-200 space-y-3">
+        <div class="flex items-center justify-center gap-2">
+            <svg class="w-5 h-5 text-blue-600 animate-spin flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+            <h3 id="processingTitle" class="text-base font-bold text-gray-800 text-center">正在匯入中...</h3>
+        </div>
+        <p id="processingSubtitle" class="text-xs text-gray-500 text-center min-h-[16px]">準備處理檔案…</p>
+        <div id="processingTrack" class="w-full bg-gray-200 rounded-full h-3.5 overflow-hidden">
+            <div id="processingBar" class="bg-gradient-to-r from-blue-600 to-indigo-500 h-3.5 rounded-full transition-all duration-200" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-xs font-mono">
+            <span id="processingDetail" class="text-gray-500"></span>
+            <span id="processingPctWrap" class="font-bold text-gray-700"><span id="processingCount">0</span>%</span>
+        </div>
+        <div id="processingTip" class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-800 leading-relaxed">
+            ⚠️ 提醒：若課程內含較多圖片，匯入與壓縮時間可能會比較長，請耐心等候，期間請勿關閉頁面或 App。
+        </div>
+    </div>
+</div>
 </body>
 </html>
