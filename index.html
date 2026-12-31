@@ -14022,6 +14022,9 @@ function handleSpellingFinish() {
         // 修正: 新增 timeoutMs 參數，並修復 onend/onerror 處理
 const TTS_VOICE_PREF_KEY = 'mbf_tts_voice_en_v1';
 const TTS_VOICE_PREF_2_KEY = 'mbf_tts_voice_en_v2';
+let __ttsLastRandomVoiceName = '';
+let __ttsSameVoiceStreak = 0;
+let __ttsActiveUtteranceRef = null;
 
 function getPreferredTtsVoiceName() {
     try { return localStorage.getItem(TTS_VOICE_PREF_KEY) || ''; } catch { return ''; }
@@ -14083,7 +14086,19 @@ function pickBestTtsVoice(lang = 'en-US', forceSlot = 0) {
         if (forceSlot === 2) return v2;
 
         if (resolved1 && v2 && resolved1.name !== v2.name) {
-            return (Math.random() < 0.5) ? resolved1 : v2;
+            let chosen;
+            if (__ttsLastRandomVoiceName && __ttsSameVoiceStreak >= 2) {
+                chosen = (__ttsLastRandomVoiceName === resolved1.name) ? v2 : resolved1;
+            } else {
+                chosen = (Math.random() < 0.5) ? resolved1 : v2;
+            }
+            if (chosen.name === __ttsLastRandomVoiceName) {
+                __ttsSameVoiceStreak++;
+            } else {
+                __ttsLastRandomVoiceName = chosen.name;
+                __ttsSameVoiceStreak = 1;
+            }
+            return chosen;
         }
         return resolved1;
     }
@@ -14162,7 +14177,7 @@ function updateTtsRandomStatusUI(sorted) {
 
     if (isRandomActive) {
         statusEl.className = 'is-active text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-700';
-        statusEl.textContent = '🎲 已開啟雙聲音隨機播放（每次發音隨機選聲音 1 或聲音 2）';
+        statusEl.textContent = '🎲 已開啟雙聲音隨機播放（單次／連續播放每句隨機切換聲音 1 或 2）';
     } else if (v2Matched && (!v1Resolved || v1Resolved.name === pref2)) {
         statusEl.className = 'is-idle text-[11px] text-amber-600 px-1';
         statusEl.textContent = '聲音 1 與聲音 2 目前相同，請選不同聲音才會隨機播放';
@@ -14382,15 +14397,20 @@ function speak(text, lang = 'en-US', interrupt = true, rate = null, timeoutMs = 
                 // window.speechSynthesis.cancel(); // 某些瀏覽器可能需要連續呼叫
                 
                 const utterance = new SpeechSynthesisUtterance(text);
+                __ttsActiveUtteranceRef = utterance;
                 utterance.lang = lang;
                 utterance.rate = effectiveRate; 
                 utterance.pitch = 1.0; 
-                utterance.onend = () => safeResolve();
-                utterance.onerror = () => safeResolve();
+                utterance.onend = () => { if (__ttsActiveUtteranceRef === utterance) __ttsActiveUtteranceRef = null; safeResolve(); };
+                utterance.onerror = () => { if (__ttsActiveUtteranceRef === utterance) __ttsActiveUtteranceRef = null; safeResolve(); };
                 
                 // 智慧挑選最自然語音（支援雙聲音隨機播放 + 試聽指定槽位）
                 const bestVoice = (typeof pickBestTtsVoice === 'function') ? pickBestTtsVoice(lang, forceVoiceSlot) : null;
-                if (bestVoice) utterance.voice = bestVoice;
+                if (bestVoice) {
+                    utterance.voice = bestVoice;
+                    // 同步語系，避免 en-GB / en-AU / en-CA 等聲音被預設 en-US 蓋掉
+                    if (bestVoice.lang) utterance.lang = bestVoice.lang;
+                }
                 window.speechSynthesis.speak(utterance);
             } else {
                 safeResolve();
