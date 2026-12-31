@@ -1237,8 +1237,23 @@
         html.dark-mode .deck-player-active-card {
             animation: dpCardPulseDark 1.8s ease-in-out infinite;
         }
+        #startContinuousSpeakBtn.study-btn-playing {
+            background-image: linear-gradient(90deg, #e11d48, #dc2626, #f43f5e, #dc2626) !important;
+            background-size: 240% 100%;
+            animation: dpBtnShimmer 2.2s ease-in-out infinite;
+            box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
+        }
+        #flashcard.deck-player-active-card {
+            border-radius: 1.5rem;
+        }
+        #listenTimerBadge.study-timer-playing {
+            animation: dpCardPulse 1.8s ease-in-out infinite;
+        }
+        html.dark-mode #listenTimerBadge.study-timer-playing {
+            animation: dpCardPulseDark 1.8s ease-in-out infinite;
+        }
         @media (prefers-reduced-motion: reduce) {
-            .dp-eq span, #openDeckPlayerBtn.dp-btn-playing, .deck-player-active-card { animation: none !important; }
+            .dp-eq span, #openDeckPlayerBtn.dp-btn-playing, .deck-player-active-card, #startContinuousSpeakBtn.study-btn-playing, #listenTimerBadge.study-timer-playing { animation: none !important; }
         }
         html.dark-mode #deckPlayerPanel {
             background-color: #1e293b !important;
@@ -1782,7 +1797,7 @@
                     <span class="font-mono whitespace-nowrap flex items-center gap-1.5 flex-shrink-0">
                         <span id="dpProgressText">0/0 張</span>
                         <span class="opacity-40">·</span>
-                        <span id="dpRepeatProgressText">0/5 次</span>
+                        <span id="dpRepeatProgressText">0/1 次</span>
                     </span>
                 </div>
                 <div id="dpTermDisplay" class="dp-term text-sm font-bold text-gray-900 truncate mt-0.5">按「播放」開始連續聆聽</div>
@@ -1793,8 +1808,8 @@
             <!-- 次數 / 循環 + 聆聽範圍（單列緊湊） -->
             <div class="flex items-center justify-between gap-1.5 flex-wrap">
                 <div class="flex items-center gap-1">
-                    <button type="button" id="dpRepeat5Btn" onclick="setDeckPlayerRepeat(5)" class="dp-opt-btn dp-opt-active px-2 py-1 rounded-md text-[11px] font-bold border border-purple-500 bg-purple-600 text-white transition whitespace-nowrap">5次</button>
-                    <button type="button" id="dpRepeat10Btn" onclick="setDeckPlayerRepeat(10)" class="dp-opt-btn px-2 py-1 rounded-md text-[11px] font-bold border border-gray-300 bg-gray-50 text-gray-700 hover:bg-gray-100 transition whitespace-nowrap">10次</button>
+                    <button type="button" id="dpRepeat5Btn" onclick="setDeckPlayerRepeat(5)" title="再點一次取消（未選取時預設播放 1 次）" class="dp-opt-btn px-2 py-1 rounded-md text-[11px] font-bold border border-gray-300 bg-gray-50 text-gray-700 hover:bg-gray-100 transition whitespace-nowrap">5次</button>
+                    <button type="button" id="dpRepeat10Btn" onclick="setDeckPlayerRepeat(10)" title="再點一次取消（未選取時預設播放 1 次）" class="dp-opt-btn px-2 py-1 rounded-md text-[11px] font-bold border border-gray-300 bg-gray-50 text-gray-700 hover:bg-gray-100 transition whitespace-nowrap">10次</button>
                     <button type="button" id="dpLoopBtn" onclick="toggleDeckPlayerLoop()" aria-pressed="false" title="播完最後一張後自動從第 1 張重新循環" class="dp-opt-btn px-2 py-1 rounded-md text-[11px] font-bold border border-gray-300 bg-gray-50 text-gray-700 hover:bg-gray-100 transition whitespace-nowrap">🔁 循環</button>
                 </div>
                 <div class="flex items-center gap-1">
@@ -2089,6 +2104,7 @@
                         <svg id="speak-icon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
                         </svg>
+                        <span id="studySpeakEq" class="dp-eq hidden text-white" aria-hidden="true"><span></span><span></span><span></span></span>
                         <span id="speak-text">連續播放</span>
                     </button>
                 </div>
@@ -2103,7 +2119,10 @@
             <div class="flex justify-center">
                 <div id="listenTimerBadge" class="w-full max-w-lg flex flex-col gap-1.5 bg-gradient-to-r from-violet-50 to-purple-50 border border-purple-200/90 rounded-2xl px-4 py-2.5 shadow-sm">
                     <div class="flex items-center justify-between gap-3 text-xs sm:text-sm font-bold">
-                        <span id="listenTimerLabel" class="text-purple-700 whitespace-nowrap">⏱ 播放時間</span>
+                        <span class="flex items-center gap-1.5 whitespace-nowrap">
+                            <span id="studyTimerEq" class="dp-eq hidden text-purple-600" aria-hidden="true"><span></span><span></span><span></span></span>
+                            <span id="listenTimerLabel" class="text-purple-700 whitespace-nowrap">⏱ 播放時間</span>
+                        </span>
                         <span id="listenTimerText" class="font-mono font-bold text-purple-800 whitespace-nowrap">00:00 / 02:00</span>
                     </div>
                     <div id="listenTimerBarTrack" class="w-full h-2 bg-purple-200/80 rounded-full overflow-hidden">
@@ -11596,16 +11615,22 @@ function renderFlashcard() {
             }
 
 
+             const studySpeakEq = document.getElementById('studySpeakEq');
+             const studyTimerEq = document.getElementById('studyTimerEq');
+             const listenTimerBadge = document.getElementById('listenTimerBadge');
+             const flashcardEl = document.getElementById('flashcard');
+             if (studySpeakEq) studySpeakEq.classList.toggle('hidden', !isPlaying);
+             if (studyTimerEq) studyTimerEq.classList.toggle('hidden', !isPlaying);
+             if (listenTimerBadge) listenTimerBadge.classList.toggle('study-timer-playing', !!isPlaying);
+             if (flashcardEl) flashcardEl.classList.toggle('deck-player-active-card', !!isPlaying);
              if (isPlaying) {
-                 speakIcon.classList.add('is-playing');
-                 speakText.textContent = '停止播放';
-                 startContinuousSpeakBtn.classList.remove('bg-purple-600', 'hover:bg-purple-700');
-                 startContinuousSpeakBtn.classList.add('bg-red-600', 'hover:bg-red-700');
+                 if (speakIcon) speakIcon.classList.add('hidden', 'is-playing');
+                 if (speakText) speakText.textContent = '停止播放';
+                 if (startContinuousSpeakBtn) startContinuousSpeakBtn.classList.add('study-btn-playing');
              } else {
-                 speakIcon.classList.remove('is-playing');
-                 speakText.textContent = '連續播放';
-                 startContinuousSpeakBtn.classList.add('bg-purple-600', 'hover:bg-purple-700');
-                 startContinuousSpeakBtn.classList.remove('bg-red-600', 'hover:bg-red-700');
+                 if (speakIcon) speakIcon.classList.remove('hidden', 'is-playing');
+                 if (speakText) speakText.textContent = '連續播放';
+                 if (startContinuousSpeakBtn) startContinuousSpeakBtn.classList.remove('study-btn-playing');
              }
         }
 
@@ -12337,7 +12362,7 @@ async function handleSpellSubmit() {
     }
     if (note2Container && originalCard.notes2) {
         const preparedNotes2 = String(originalCard.notes2).replace(/[;；]\s*(?=[\u4e00-\u9fff]{1,12}(?:\s?[\/／]\s?[\u4e00-\u9fff]{1,12})*[:：])/g, '\n');
-        note2Container.innerHTML = `<div class="text-sm mt-2 text-gray-900 border-l-4 border-blue-500 bg-blue-50 p-3 rounded shadow-sm text-left"><p class="font-bold text-blue-800 mb-1">📝 筆記 2:</p><div class="leading-relaxed text-orange-700">${formatNoteKeywords(preparedNotes2)}</div></div>`;
+        note2Container.innerHTML = `<div class="text-sm mt-2 text-gray-900 border-l-4 border-yellow-500 bg-yellow-50 p-3 rounded shadow-sm text-left"><p class="font-bold text-orange-800 mb-1">📝 筆記 2:</p><div class="leading-relaxed text-orange-700">${formatNoteKeywords(preparedNotes2)}</div></div>`;
     }
 
     // 書籤移除檢查 (達標即移除)
@@ -15868,10 +15893,10 @@ function setupEventListeners() {
     const flashcard = document.getElementById('flashcard');
     if (flashcard) flashcard.addEventListener('click', handleFlipCard);
 
-    const prevCardBtn = document.getElementById('prevCardBtn');
+    const prevCardBtn = document.getElementById('prevCard');
     if (prevCardBtn) prevCardBtn.addEventListener('click', handlePrevCard);
 
-    const nextCardBtn = document.getElementById('nextCardBtn');
+    const nextCardBtn = document.getElementById('nextCard');
     if (nextCardBtn) nextCardBtn.addEventListener('click', handleNextCard);
 
     const startContinuousSpeakBtn = document.getElementById('startContinuousSpeakBtn');
@@ -19503,7 +19528,7 @@ function setPlayerSpeed(rate) {
     updatePlayerSpeedUI();
     if (typeof updateDeckPlayerUI === 'function') updateDeckPlayerUI();
 }
-let __deckPlayerRepeatTarget = 5;
+let __deckPlayerRepeatTarget = 1;
 let __deckPlayerLoop = false;
 let __deckPlayerScope = 'auto'; // 'auto' | 'selected' | 'bookmarked' | 'all'
 let __deckPlayerActive = false;
@@ -19592,8 +19617,12 @@ function updateDeckPlayerUI() {
     const scopeSummaryEl = document.getElementById('dpScopeSummary');
     if (scopeSummaryEl) scopeSummaryEl.textContent = `共 ${scopeList.length} 張`;
 
-    setDeckPlayerOptBtnClass(document.getElementById('dpRepeat5Btn'), __deckPlayerRepeatTarget === 5);
-    setDeckPlayerOptBtnClass(document.getElementById('dpRepeat10Btn'), __deckPlayerRepeatTarget === 10);
+    const rep5Btn = document.getElementById('dpRepeat5Btn');
+    const rep10Btn = document.getElementById('dpRepeat10Btn');
+    setDeckPlayerOptBtnClass(rep5Btn, __deckPlayerRepeatTarget === 5);
+    setDeckPlayerOptBtnClass(rep10Btn, __deckPlayerRepeatTarget === 10);
+    if (rep5Btn) rep5Btn.setAttribute('aria-pressed', __deckPlayerRepeatTarget === 5 ? 'true' : 'false');
+    if (rep10Btn) rep10Btn.setAttribute('aria-pressed', __deckPlayerRepeatTarget === 10 ? 'true' : 'false');
     const loopBtn = document.getElementById('dpLoopBtn');
     if (loopBtn) {
         loopBtn.classList.toggle('dp-loop-active', __deckPlayerLoop);
@@ -19666,7 +19695,8 @@ function toggleDeckPlayerPanel() {
 }
 
 function setDeckPlayerRepeat(times) {
-    __deckPlayerRepeatTarget = (times === 10) ? 10 : 5;
+    const val = (times === 10) ? 10 : (times === 5 ? 5 : 1);
+    __deckPlayerRepeatTarget = (__deckPlayerRepeatTarget === val) ? 1 : val;
     updateDeckPlayerUI();
 }
 
