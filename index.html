@@ -918,10 +918,21 @@
             border-color: #10b981 !important;
             color: #d1fae5 !important;
         }
+        #deckPhaseNqLine.nq-line-pending {
+            background-color: #dc2626 !important;
+            border-color: #b91c1c !important;
+            color: #ffffff !important;
+        }
+        #deckPhaseNqLine.nq-line-pending:hover {
+            background-color: #b91c1c !important;
+        }
         html.dark-mode #deckPhaseNqLine.nq-line-pending {
-            background-color: rgba(127, 29, 29, 0.45) !important;
+            background-color: #dc2626 !important;
             border-color: #f87171 !important;
-            color: #fecaca !important;
+            color: #ffffff !important;
+        }
+        html.dark-mode #deckPhaseNqLine.nq-line-pending:hover {
+            background-color: #ef4444 !important;
         }
         html.dark-mode #deckPhaseNqLine.nq-line-info {
             background-color: rgba(30, 58, 138, 0.45) !important;
@@ -8056,7 +8067,7 @@ function updateCurrentDeckDisplay() {
             lineCls = 'nq-line-pass bg-emerald-50/90 border-emerald-300 text-emerald-700 hover:bg-emerald-100';
             labelTxt = '📝 名詞快刷／挖空（點此再刷）';
         } else if (nqInfo.state === 'pending') {
-            lineCls = 'nq-line-pending bg-white/80 border-red-300 text-red-700 hover:bg-red-50';
+            lineCls = 'nq-line-pending bg-red-600 border-red-700 text-white hover:bg-red-700';
             labelTxt = '📝 名詞快刷／挖空（點此去練習）';
         } else if (nqInfo.state === 'skip') {
             lineCls = 'nq-line-skip bg-gray-100/90 border-gray-300 text-gray-600';
@@ -12681,6 +12692,23 @@ function renderDailyStatsUI() {
 // 🗓️ 學習日曆（連動「管理課程」：紅=學習中/未完成、綠=完成、白=未開始）
 // ==========================================
 let __selectedCalendarDateKey = '';
+const CALENDAR_DAILY_SNAPSHOT_KEY = 'mbf_calendar_daily_snapshot_v1';
+
+function loadCalendarDailySnapshot() {
+    try {
+        const raw = localStorage.getItem(CALENDAR_DAILY_SNAPSHOT_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+    } catch {
+        return {};
+    }
+}
+
+function saveCalendarDailySnapshot(snap) {
+    try {
+        localStorage.setItem(CALENDAR_DAILY_SNAPSHOT_KEY, JSON.stringify(snap || {}));
+    } catch {}
+}
 
 function escapeCalendarHtml(str) {
     return String(str || '').replace(/[&<>"']/g, ch => ({
@@ -12756,8 +12784,42 @@ function getCourseCalendarData() {
         }
     }
 
-    // 排序每個日期：未完成 -> 完成 -> 排程
+    // 鎖定歷史日期紀錄：
+    // 1) 過去日期 (k < todayStr) 優先使用當日已封存快照，避免隔天進入下一階段／重置課程時改寫昨天顏色。
+    // 2) 若某過去日期原本尚未封存但有 phaseCompletionDates，僅記錄該日「完成」項目，絕不塞入未來階段的「未完成」。
+    const snap = loadCalendarDailySnapshot();
     const rank = { pending: 0, done: 1, upcoming: 2 };
+
+    // 合併已封存的過去日期快照
+    Object.keys(snap).forEach(k => {
+        if (k < todayStr && Array.isArray(snap[k]) && snap[k].length > 0) {
+            if (!byDate[k]) byDate[k] = [];
+            snap[k].forEach(entry => {
+                // 避免同一個課程同一階段重複出現
+                const dupIdx = byDate[k].findIndex(x => x.deckId === entry.deckId && Number(x.phase) === Number(entry.phase));
+                if (dupIdx === -1) {
+                    byDate[k].push({ ...entry });
+                } else if (entry.status === 'done') {
+                    byDate[k][dupIdx] = { ...entry };
+                }
+            });
+        }
+    });
+
+    // 更新今日快照（只記錄當天的 done / pending，不寫入未來排程 upcoming）
+    const todayLive = (byDate[todayStr] || []).filter(e => e.status === 'done' || e.status === 'pending');
+    if (todayLive.length > 0) {
+        snap[todayStr] = todayLive.map(e => ({
+            deckId: e.deckId,
+            deckTitle: e.deckTitle,
+            phase: e.phase,
+            phaseLabel: e.phaseLabel,
+            status: e.status
+        }));
+        saveCalendarDailySnapshot(snap);
+    }
+
+    // 排序每個日期：未完成 -> 完成 -> 排程
     Object.keys(byDate).forEach(k => {
         byDate[k].sort((a, b) => (rank[a.status] - rank[b.status]) || String(a.deckTitle).localeCompare(String(b.deckTitle)));
     });
