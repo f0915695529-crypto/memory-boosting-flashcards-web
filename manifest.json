@@ -1,0 +1,17 @@
+﻿{
+  "name": "Memory-Boosting Flashcards",
+  "short_name": "MBF 記憶卡",
+  "description": "長效記憶閃卡與美加留學對話劇練習（支援語音朗讀、名詞快刷挖空、拼寫練習）",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "logo512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
