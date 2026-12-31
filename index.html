@@ -471,7 +471,8 @@
             color: #ffffff !important;
             border-color: #60a5fa !important;
         }
-        html.dark-mode #calendarModal > div {
+        html.dark-mode #calendarModal > div,
+        html.dark-mode #calendarDateDetailModal > div {
             background-color: #1e293b !important;
             border-color: #334155 !important;
             color: #e2e8f0 !important;
@@ -488,42 +489,56 @@
         html.dark-mode #calendarMonthNav button:hover {
             background-color: #334155 !important;
         }
-        html.dark-mode #selectedDateStats {
+        html.dark-mode #calendarCourseReminders,
+        html.dark-mode #calendarDateDetailBody {
             background-color: #0f172a !important;
             border-color: #334155 !important;
             color: #e2e8f0 !important;
         }
-        html.dark-mode #selectedDateStats .tlog-surface {
+        html.dark-mode .cal-surface {
             background-color: #1e293b !important;
             border-color: #334155 !important;
             color: #e2e8f0 !important;
         }
-        html.dark-mode #selectedDateStats .tlog-muted {
+        html.dark-mode .cal-muted {
             color: #94a3b8 !important;
         }
-        html.dark-mode #trainingLogInput {
+        html.dark-mode #calendarGrid .cal-day-white {
             background-color: #0f172a !important;
-            border-color: #475569 !important;
-            color: #f1f5f9 !important;
-        }
-        html.dark-mode #calendarGrid .cal-empty-day {
+            border-color: #334155 !important;
             color: #cbd5e1 !important;
         }
-        html.dark-mode #calendarGrid .cal-empty-day:hover {
+        html.dark-mode #calendarGrid .cal-day-white:hover {
             background-color: #334155 !important;
         }
-        html.dark-mode #calendarGrid .bg-blue-100 {
-            background-color: rgba(30, 64, 175, 0.38) !important;
-            border-color: #3b82f6 !important;
-            color: #93c5fd !important;
+        html.dark-mode #calendarGrid .cal-day-red {
+            background-color: rgba(185, 28, 28, 0.38) !important;
+            border-color: #f87171 !important;
+            color: #fecaca !important;
         }
-        html.dark-mode #calendarGrid .bg-green-100 {
-            background-color: rgba(6, 95, 70, 0.42) !important;
-            border-color: #10b981 !important;
-            color: #6ee7b7 !important;
+        html.dark-mode #calendarGrid .cal-day-green {
+            background-color: rgba(6, 95, 70, 0.45) !important;
+            border-color: #34d399 !important;
+            color: #a7f3d0 !important;
         }
-        html.dark-mode #selectedDateStats .border-gray-100 {
+        html.dark-mode #calendarCourseReminders .border-gray-100,
+        html.dark-mode #calendarDateDetailBody .border-gray-100 {
             border-color: #334155 !important;
+        }
+        html.dark-mode .cal-badge-done {
+            background-color: rgba(6, 95, 70, 0.45) !important;
+            color: #6ee7b7 !important;
+            border-color: #10b981 !important;
+        }
+        html.dark-mode .cal-badge-pending {
+            background-color: rgba(185, 28, 28, 0.4) !important;
+            color: #fca5a5 !important;
+            border-color: #ef4444 !important;
+        }
+        html.dark-mode .cal-badge-upcoming {
+            background-color: rgba(120, 53, 15, 0.38) !important;
+            color: #fde68a !important;
+            border-color: #f59e0b !important;
         }
         html.dark-mode #ttsVoiceSelect,
         html.dark-mode #ttsVoiceSelect2 {
@@ -2185,7 +2200,7 @@
             </button>
         </div>
 
-        <div class="p-4 border-b border-gray-200">
+        <div class="p-4 border-b border-gray-200 overflow-y-auto flex-1">
             <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 ml-1">練習設定</h4>
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                 
@@ -2300,6 +2315,24 @@
         <div id="ttsVoiceAndroidGuide" class="hidden rounded-lg bg-sky-50 border border-sky-200 px-3 py-2 text-xs text-sky-900 flex items-center justify-between gap-2">
             <span>📱 Android 使用手機系統語音，點此查看各品牌更換人聲教學</span>
         </div>
+    </div>
+
+    <div class="flex items-center justify-between gap-3 p-4 border-t border-gray-100">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="p-2 bg-blue-100 rounded-lg text-blue-600 flex-shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <p class="text-gray-700 font-medium">開啟 App 先顯示日曆</p>
+                <p class="text-xs text-gray-400">啟動後自動跳出學習日曆與課程提醒</p>
+            </div>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+            <input type="checkbox" id="autoOpenCalendarToggle" class="sr-only peer" onchange="setAutoOpenCalendarSetting(this.checked)">
+            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+        </label>
     </div>
 
 </div>
@@ -5807,9 +5840,6 @@ async function updatePhaseCompletion(deckId) {
     
     // 門檻提高 3 (此處僅為標註)
     console.log(`課程 ${deck.title} 完成 ${PHASE_NAMES[currentPhase]}，門檻提高 3，進入 ${PHASE_NAMES[deck.learningPhase]}`);
-    if (typeof addAutoTrainingLog === 'function') {
-        addAutoTrainingLog('phase', `階段晉級`, `${deck.title}：${PHASE_NAMES[currentPhase] || ('第' + currentPhase + '階段')} → ${PHASE_NAMES[deck.learningPhase] || ('第' + deck.learningPhase + '階段')}`).catch(() => {});
-    }
 }
 
 
@@ -7844,9 +7874,6 @@ async function advanceNormalLearningPhase(deck, allowViewChange = true) {
                 deck.nextScheduledPhaseDate = scheduleTime;
             }
             console.log(`[自動推進] P${currentPhase}->P${nextPhase}，休息 ${delayDays} 天。`);
-            if (typeof addAutoTrainingLog === 'function') {
-                addAutoTrainingLog('phase', isErrorMode ? '錯題階段晉級' : '階段自動晉級', `${deck.title}：P${currentPhase} → P${nextPhase}`).catch(() => {});
-            }
         } else {
             // 已全數完成 (僅清除當前模式的排程，不影響另一模式)
             if (isErrorMode) {
@@ -8036,7 +8063,7 @@ function updateCurrentDeckDisplay() {
             labelTxt = '📝 名詞快刷／挖空';
         }
         const clickAttr = nqInfo.state === 'skip' ? '' : 'onclick="event.stopPropagation(); openNounQuizDirectFromDeck()"';
-        nqLineHTML = `<button type="button" id="deckPhaseNqLine" ${clickAttr} class="mt-2 w-full flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold transition active:scale-[0.99] ${lineCls}"><span class="truncate">${labelTxt}</span><span class="font-mono whitespace-nowrap">${nqInfo.text}</span></button>`;
+        nqLineHTML = `<div class="mt-2 flex justify-start"><button type="button" id="deckPhaseNqLine" ${clickAttr} class="inline-flex flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-full border px-3 py-1 text-xs font-bold transition active:scale-[0.99] shadow-sm ${lineCls}"><span>${labelTxt}</span><span class="h-3 w-px bg-current opacity-25 hidden sm:inline-block"></span><span class="font-mono whitespace-nowrap">${nqInfo.text}</span></button></div>`;
     }
     displayElement.innerHTML = status.label + nqLineHTML;
 
@@ -11200,9 +11227,6 @@ function renderFlashcard() {
                     if (prev < reqSec && next >= reqSec) {
                         forceSave = true;
                         if (typeof showToast === 'function') showToast(`🎉 此張卡片已聽滿 ${reqMin} 分鐘！`, 'success');
-                        if (typeof addAutoTrainingLog === 'function') {
-                            addAutoTrainingLog('listen', `聽滿 ${reqMin} 分鐘`, `${deck.title}｜${(activeCard.term || '').slice(0, 38)}`).catch(() => {});
-                        }
                     }
                 }
                 updateListenTimerUI();
@@ -12556,11 +12580,6 @@ async function recordCardCompletion(cardId, wasNew) {
     window.dailyStudyStats.completedIds.push(cardIdStr);
     await localforage.setItem('dailyStudyStats', window.dailyStudyStats);
 
-    // 6.5 自動寫入當日訓練日誌（依課程彙整避免洗版）
-    if (typeof recordCardTrainingLog === 'function') {
-        recordCardTrainingLog(deck ? deck.title : '未分類課程', wasNew).catch(() => {});
-    }
-
     // 7. 更新 UI 介面
     if (typeof updateHistoryLog === 'function') updateHistoryLog();
     if (typeof renderDailyStatsUI === 'function') renderDailyStatsUI();
@@ -12659,136 +12678,139 @@ function renderDailyStatsUI() {
 // ==========================================
 
 // ==========================================
-// 📓 訓練日誌（隨學習歷史日曆保存，跨零點獨立不遺失）
+// 🗓️ 學習日曆（連動「管理課程」：紅=學習中/未完成、綠=完成、白=未開始）
 // ==========================================
-const TRAINING_LOGS_KEY = 'mbf_training_logs_v1';
-window.trainingLogs = window.trainingLogs || {};
 let __selectedCalendarDateKey = '';
 
-function escapeLogHtml(str) {
+function escapeCalendarHtml(str) {
     return String(str || '').replace(/[&<>"']/g, ch => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[ch]));
 }
 
-function getLocalTimeHHMM() {
-    const d = new Date();
-    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+function getCalPhaseShortName(phaseNum) {
+    const names = ['', '第一階段', '第二階段', '第三階段', '第四階段', '第五階段', '第六階段', '第七階段', '第八階段', '已結業'];
+    return names[Number(phaseNum)] || `第${phaseNum}階段`;
 }
 
-async function loadTrainingLogs() {
-    try {
-        if (window.__mbfStorageHealthPromise) await window.__mbfStorageHealthPromise;
-        const saved = await localforage.getItem(TRAINING_LOGS_KEY);
-        window.trainingLogs = (saved && typeof saved === 'object' && !Array.isArray(saved)) ? saved : {};
-    } catch (e) {
-        console.warn('載入訓練日誌失敗:', e);
-        if (!window.trainingLogs || typeof window.trainingLogs !== 'object') window.trainingLogs = {};
+function getCourseCalendarData() {
+    const todayStr = getSafeTodayString();
+    const list = (typeof decks !== 'undefined' && Array.isArray(decks)) ? decks : [];
+    const byDate = {};      // dateKey -> [{ deckId, deckTitle, phase, phaseLabel, status: 'done'|'pending'|'upcoming' }]
+    const seen = new Set();
+
+    const pushEntry = (dateKey, entry) => {
+        if (!dateKey) return;
+        const k = `${dateKey}|${entry.deckId}|${entry.phase}|${entry.status}`;
+        if (seen.has(k)) return;
+        seen.add(k);
+        if (!byDate[dateKey]) byDate[dateKey] = [];
+        byDate[dateKey].push(entry);
+    };
+
+    for (const deck of list) {
+        if (!deck || !deck.id) continue;
+        const title = deck.title || '未命名課程';
+        const curPhase = Number(deck.learningPhase || 0);
+        const compDates = deck.phaseCompletionDates || {};
+
+        // 1. 已完成的階段（依實際完成日期記錄）
+        for (let p = 1; p <= 8; p++) {
+            const ts = compDates[String(p)];
+            if (ts) {
+                const dKey = getSafeTodayString(ts);
+                pushEntry(dKey, {
+                    deckId: deck.id,
+                    deckTitle: title,
+                    phase: p,
+                    phaseLabel: getCalPhaseShortName(p),
+                    status: 'done'
+                });
+            }
+        }
+
+        // 2. 進行中 / 排程中的階段
+        if (curPhase >= 1 && curPhase <= 8) {
+            const schedTs = deck.nextScheduledPhaseDate ? Number(deck.nextScheduledPhaseDate) : 0;
+            const schedKey = schedTs ? getSafeTodayString(schedTs) : '';
+            if (schedTs && schedKey > todayStr) {
+                // 尚未到達的未來排程：記在該未來日期的 upcoming（不染紅未來格）
+                pushEntry(schedKey, {
+                    deckId: deck.id,
+                    deckTitle: title,
+                    phase: curPhase,
+                    phaseLabel: getCalPhaseShortName(curPhase),
+                    status: 'upcoming',
+                    scheduleDate: schedKey
+                });
+            } else {
+                // 今日學習中 或 已到期未完成：標記在今天（紅色）
+                pushEntry(todayStr, {
+                    deckId: deck.id,
+                    deckTitle: title,
+                    phase: curPhase,
+                    phaseLabel: getCalPhaseShortName(curPhase),
+                    status: 'pending'
+                });
+            }
+        }
     }
-    return window.trainingLogs;
-}
 
-async function saveTrainingLogs() {
-    try {
-        await localforage.setItem(TRAINING_LOGS_KEY, window.trainingLogs || {});
-    } catch (e) {
-        console.warn('儲存訓練日誌失敗:', e);
-    }
-}
-
-async function addAutoTrainingLog(type, title, detail) {
-    if (!window.trainingLogs || typeof window.trainingLogs !== 'object') await loadTrainingLogs();
-    const dateKey = (typeof getTodayString === 'function') ? getTodayString() : getSafeTodayString();
-    if (!Array.isArray(window.trainingLogs[dateKey])) window.trainingLogs[dateKey] = [];
-    window.trainingLogs[dateKey].push({
-        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        time: getLocalTimeHHMM(),
-        type,
-        title: String(title || ''),
-        detail: String(detail || ''),
-        manual: false
+    // 排序每個日期：未完成 -> 完成 -> 排程
+    const rank = { pending: 0, done: 1, upcoming: 2 };
+    Object.keys(byDate).forEach(k => {
+        byDate[k].sort((a, b) => (rank[a.status] - rank[b.status]) || String(a.deckTitle).localeCompare(String(b.deckTitle)));
     });
-    // 單日最多保留 80 筆自動日誌，避免異常大量累積
-    if (window.trainingLogs[dateKey].length > 80) {
-        const manuals = window.trainingLogs[dateKey].filter(x => x.manual);
-        const autos = window.trainingLogs[dateKey].filter(x => !x.manual).slice(-60);
-        window.trainingLogs[dateKey] = [...autos, ...manuals].sort((a, b) => String(a.time).localeCompare(String(b.time)));
+    return byDate;
+}
+
+function getDateCourseVisualStatus(entries) {
+    if (!Array.isArray(entries) || entries.length === 0) return 'white';
+    if (entries.some(e => e.status === 'pending')) return 'red';
+    if (entries.some(e => e.status === 'done')) return 'green';
+    return 'white';
+}
+
+function jumpToDeckFromCalendar(deckId, deckTitle) {
+    closeCalendarDateDetailModal();
+    closeCalendarModal();
+    if (typeof selectDeck === 'function') {
+        selectDeck(deckId, deckTitle);
     }
-    await saveTrainingLogs();
 }
 
-async function recordCardTrainingLog(deckTitle, wasNew) {
-    if (!window.trainingLogs || typeof window.trainingLogs !== 'object') await loadTrainingLogs();
-    const dateKey = (typeof getTodayString === 'function') ? getTodayString() : getSafeTodayString();
-    if (!Array.isArray(window.trainingLogs[dateKey])) window.trainingLogs[dateKey] = [];
-    const safeDeck = String(deckTitle || '未分類課程');
-    let entry = window.trainingLogs[dateKey].find(x => x.type === 'card' && x.deckTitle === safeDeck && !x.manual);
-    if (!entry) {
-        entry = {
-            id: 'card_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            time: getLocalTimeHHMM(),
-            type: 'card',
-            deckTitle: safeDeck,
-            newCount: 0,
-            oldCount: 0,
-            title: '拼寫達標',
-            detail: '',
-            manual: false
-        };
-        window.trainingLogs[dateKey].push(entry);
+const AUTO_OPEN_CALENDAR_KEY = 'mbf_auto_open_calendar_v1';
+
+function getAutoOpenCalendarSetting() {
+    try { return localStorage.getItem(AUTO_OPEN_CALENDAR_KEY) === 'true'; } catch { return false; }
+}
+
+function setAutoOpenCalendarSetting(enabled) {
+    try {
+        localStorage.setItem(AUTO_OPEN_CALENDAR_KEY, enabled ? 'true' : 'false');
+    } catch {}
+    if (typeof showToast === 'function') {
+        showToast(enabled ? '已開啟：啟動 App 時將自動顯示日曆' : '已關閉：啟動 App 時不再自動跳出日曆', 'info');
     }
-    entry.time = getLocalTimeHHMM();
-    if (wasNew) entry.newCount = (entry.newCount || 0) + 1;
-    else entry.oldCount = (entry.oldCount || 0) + 1;
-    entry.detail = `${safeDeck}（新 ${entry.newCount}／舊 ${entry.oldCount}）`;
-    await saveTrainingLogs();
 }
 
-async function addManualTrainingLogEntry(targetDateKey) {
-    const input = document.getElementById('trainingLogInput');
-    if (!input) return;
-    const text = input.value.trim();
-    if (!text) return;
-    const dateKey = targetDateKey || __selectedCalendarDateKey || getSafeTodayString();
-    if (!window.trainingLogs || typeof window.trainingLogs !== 'object') await loadTrainingLogs();
-    if (!Array.isArray(window.trainingLogs[dateKey])) window.trainingLogs[dateKey] = [];
-    window.trainingLogs[dateKey].push({
-        id: 'manual_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        time: getLocalTimeHHMM(),
-        type: 'manual',
-        title: '訓練筆記',
-        detail: text,
-        manual: true
-    });
-    input.value = '';
-    await saveTrainingLogs();
-    renderCalendar(currentCalendarDate);
-    showDateStats(dateKey);
-    if (typeof showToast === 'function') showToast('已新增訓練日誌', 'success');
-}
-
-async function deleteTrainingLogEntry(dateKey, entryId) {
-    if (!window.trainingLogs || !Array.isArray(window.trainingLogs[dateKey])) return;
-    window.trainingLogs[dateKey] = window.trainingLogs[dateKey].filter(x => x.id !== entryId);
-    if (window.trainingLogs[dateKey].length === 0) delete window.trainingLogs[dateKey];
-    await saveTrainingLogs();
-    renderCalendar(currentCalendarDate);
-    showDateStats(dateKey);
+function syncAutoOpenCalendarToggleUI() {
+    const el = document.getElementById('autoOpenCalendarToggle');
+    if (el) el.checked = getAutoOpenCalendarSetting();
 }
 
 // 開啟日曆視窗
-async function openCalendarModal() {
-    updateHistoryLog();
-    await loadTrainingLogs();
+function openCalendarModal() {
+    if (typeof updateHistoryLog === 'function') updateHistoryLog();
     let modal = document.getElementById('calendarModal');
     if (!modal) {
-        createCalendarModalDOM(); // 這裡會建立 HTML
+        createCalendarModalDOM();
         modal = document.getElementById('calendarModal');
     }
-    const todayStr = getSafeTodayString();
-    if (!__selectedCalendarDateKey) __selectedCalendarDateKey = todayStr;
+    if (!document.getElementById('calendarDateDetailModal')) {
+        createCalendarDateDetailModalDOM();
+    }
     renderCalendar(currentCalendarDate);
-    showDateStats(__selectedCalendarDateKey);
     modal.classList.remove('hidden');
 }
 
@@ -12797,80 +12819,109 @@ function closeCalendarModal() {
     if (modal) modal.classList.add('hidden');
 }
 
-// 動態建立日曆的 HTML 結構 (解決 createCalendarModalDOM is not defined)
+function closeCalendarDateDetailModal() {
+    const modal = document.getElementById('calendarDateDetailModal');
+    if (modal) modal.classList.add('hidden');
+}
+
+// 動態建立縮小版日曆＋管理課程提醒 HTML
 function createCalendarModalDOM() {
     const modalHTML = `
-        <div id="calendarModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900 bg-opacity-60 hidden backdrop-blur-sm transition-opacity p-3">
-            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-hidden border border-gray-200 flex flex-col">
+        <div id="calendarModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900 bg-opacity-60 hidden backdrop-blur-sm transition-opacity p-3" onclick="if (event.target === this) closeCalendarModal()">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm max-h-[90vh] overflow-hidden border border-gray-200 flex flex-col">
                 
-                <div class="bg-blue-600 p-4 flex justify-between items-center text-white flex-shrink-0">
+                <div class="bg-blue-600 px-3.5 py-2.5 flex justify-between items-center text-white flex-shrink-0">
                     <div class="flex items-center gap-2">
-                        <h3 class="text-lg font-bold flex items-center gap-2">
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                            學習歷史日曆
+                        <h3 class="text-base font-bold flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                            學習日曆
                         </h3>
-                        
-                        <button onclick="openChartModal()" class="p-1.5 bg-blue-500 hover:bg-blue-400 rounded-lg transition-colors border border-blue-400 shadow-inner flex items-center justify-center" title="查看學習趨勢圖">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <button onclick="openChartModal()" class="p-1 bg-blue-500 hover:bg-blue-400 rounded-md transition-colors border border-blue-400 flex items-center justify-center" title="查看學習趨勢圖">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
                             </svg>
                         </button>
                     </div>
 
-                    <button onclick="closeCalendarModal()" class="text-white hover:bg-blue-700 rounded-full p-1 transition-colors">
-                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <button onclick="closeCalendarModal()" class="text-white hover:bg-blue-700 rounded-full p-1 transition-colors" title="關閉">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path d="M6 18L18 6M6 6l12 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </button>
                 </div>
 
                 <div class="overflow-y-auto flex-1">
-                    <div id="calendarMonthNav" class="p-3.5 flex justify-between items-center border-b border-gray-100">
-                        <button onclick="changeMonth(-1)" class="p-2 hover:bg-gray-100 rounded-lg text-gray-600"> < </button>
-                        <span id="calendarTitle" class="text-lg font-bold text-gray-800"></span>
-                        <button onclick="changeMonth(1)" class="p-2 hover:bg-gray-100 rounded-lg text-gray-600"> > </button>
+                    <div id="calendarMonthNav" class="px-3 py-2 flex justify-between items-center border-b border-gray-100">
+                        <button onclick="changeMonth(-1)" class="px-2.5 py-1 hover:bg-gray-100 rounded-lg text-gray-600 text-sm font-bold">&lt;</button>
+                        <span id="calendarTitle" class="text-sm font-bold text-gray-800"></span>
+                        <button onclick="changeMonth(1)" class="px-2.5 py-1 hover:bg-gray-100 rounded-lg text-gray-600 text-sm font-bold">&gt;</button>
                     </div>
 
-                    <div class="p-3.5 pb-2">
-                        <div class="grid grid-cols-7 text-center mb-1.5">
-                            <div class="text-xs font-bold text-red-500">日</div>
-                            <div class="text-xs font-bold text-gray-500">一</div>
-                            <div class="text-xs font-bold text-gray-500">二</div>
-                            <div class="text-xs font-bold text-gray-500">三</div>
-                            <div class="text-xs font-bold text-gray-500">四</div>
-                            <div class="text-xs font-bold text-gray-500">五</div>
-                            <div class="text-xs font-bold text-green-500">六</div>
+                    <div class="px-3 pt-2.5 pb-2">
+                        <div class="grid grid-cols-7 text-center mb-1">
+                            <div class="text-[11px] font-bold text-red-500">日</div>
+                            <div class="text-[11px] font-bold text-gray-500">一</div>
+                            <div class="text-[11px] font-bold text-gray-500">二</div>
+                            <div class="text-[11px] font-bold text-gray-500">三</div>
+                            <div class="text-[11px] font-bold text-gray-500">四</div>
+                            <div class="text-[11px] font-bold text-gray-500">五</div>
+                            <div class="text-[11px] font-bold text-green-500">六</div>
                         </div>
                         <div id="calendarGrid" class="grid grid-cols-7 gap-1 text-center"></div>
-                        <div class="mt-2 flex flex-wrap items-center justify-end gap-3 text-[10px] text-gray-400">
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-400 inline-block"></span>有紀錄</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-green-400 inline-block"></span>排程達標</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-500 inline-block"></span>有日誌</span>
+                        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] cal-muted text-gray-400">
+                            <span>點擊日期可開視窗看詳細紀錄</span>
+                            <div class="flex items-center gap-2.5">
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-red-400 inline-block"></span>學習中</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-green-400 inline-block"></span>完成</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-white border border-gray-300 inline-block"></span>未開始</span>
+                            </div>
                         </div>
                     </div>
 
-                    <div id="selectedDateStats" class="bg-gray-50 p-4 border-t border-gray-100 min-h-[160px]">
-                        <span class="text-gray-400 text-sm italic">點擊日期查看詳細數據與訓練日誌</span>
-                    </div>
+                    <div id="calendarCourseReminders" class="bg-gray-50 px-3.5 py-3 border-t border-gray-100 space-y-2"></div>
                 </div>
             </div>
         </div>
     `;
-    
-    // 如果 DOM 已經存在先移除，避免重複
     const existingModal = document.getElementById('calendarModal');
     if (existingModal) existingModal.remove();
-
     document.body.insertAdjacentHTML('beforeend', modalHTML);
 }
-// 繪製日曆
-function isAllSchedulesCheckedForDate(dateStr) {
-    // 確保有排程資料 (userSchedules 是全域變數)
-    if (typeof userSchedules === 'undefined' || !Array.isArray(userSchedules) || userSchedules.length === 0) {
-        return false;
-    }
 
-    // 1. 找出當天所有的任務
+// 動態建立點擊日期後彈出的「當日學習紀錄」新視窗
+function createCalendarDateDetailModalDOM() {
+    const html = `
+        <div id="calendarDateDetailModal" class="fixed inset-0 z-[120] flex items-center justify-center bg-gray-900/60 hidden backdrop-blur-sm p-3" onclick="if (event.target === this) closeCalendarDateDetailModal()">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm max-h-[82vh] overflow-hidden border border-gray-200 flex flex-col">
+                <div id="calendarDateDetailHeader" class="px-4 py-3 bg-blue-600 text-white flex items-center justify-between flex-shrink-0">
+                    <h4 id="calendarDateDetailTitle" class="text-sm font-bold">學習紀錄</h4>
+                    <button type="button" onclick="closeCalendarDateDetailModal()" class="text-white/90 hover:text-white rounded-full p-1 transition-colors" title="關閉">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path d="M6 18L18 6M6 6l12 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+                <div id="calendarDateDetailBody" class="p-3.5 bg-gray-50 overflow-y-auto flex-1 space-y-3"></div>
+            </div>
+        </div>
+    `;
+    const old = document.getElementById('calendarDateDetailModal');
+    if (old) old.remove();
+    document.body.insertAdjacentHTML('beforeend', html);
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const dModal = document.getElementById('calendarDateDetailModal');
+        if (dModal && !dModal.classList.contains('hidden')) {
+            closeCalendarDateDetailModal();
+        }
+    }
+});
+
+// 相容舊呼叫
+function isAllSchedulesCheckedForDate(dateStr) {
+    if (typeof userSchedules === 'undefined' || !Array.isArray(userSchedules) || userSchedules.length === 0) return false;
     let tasksOnDay = [];
     userSchedules.forEach(sch => {
         if (sch.targets) {
@@ -12878,16 +12929,82 @@ function isAllSchedulesCheckedForDate(dateStr) {
             if (task) tasksOnDay.push(task);
         }
     });
-
-    // 2. 如果當天完全沒有排程任務 -> 回傳 false (不變綠)
     if (tasksOnDay.length === 0) return false;
-
-    // 3. 檢查是否全部任務的 checked 都是 true
     return tasksOnDay.every(t => t.checked === true);
 }
 
+function renderCourseReminders(byDate, todayStr) {
+    const box = document.getElementById('calendarCourseReminders');
+    if (!box) return;
+
+    const todayEntries = byDate[todayStr] || [];
+    const pendingCount = todayEntries.filter(e => e.status === 'pending').length;
+    const doneCount = todayEntries.filter(e => e.status === 'done').length;
+
+    // 整理未來 7 天內已排程的提醒（例如：隔了幾天 第二階段 未完成/即將到期）
+    const upcomingDates = Object.keys(byDate)
+        .filter(dk => dk > todayStr && (byDate[dk] || []).some(e => e.status === 'upcoming'))
+        .sort();
+
+    const makeRow = (e, dateTag = '') => {
+        let badge = '';
+        if (e.status === 'done') {
+            badge = `<span class="cal-badge-done flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700 border border-green-200 whitespace-nowrap">${escapeCalendarHtml(e.phaseLabel)} 完成</span>`;
+        } else if (e.status === 'pending') {
+            badge = `<span class="cal-badge-pending flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-200 whitespace-nowrap">${escapeCalendarHtml(e.phaseLabel)} 未完成</span>`;
+        } else {
+            const shortDate = dateTag ? dateTag.slice(5) : '';
+            badge = `<span class="cal-badge-upcoming flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">${escapeCalendarHtml(e.phaseLabel)} ${shortDate}</span>`;
+        }
+        const safeId = escapeCalendarHtml(e.deckId);
+        const safeTitleAttr = escapeCalendarHtml(e.deckTitle).replace(/'/g, '&#39;');
+        return `<button type="button" onclick="jumpToDeckFromCalendar('${safeId}', '${safeTitleAttr}')" class="cal-surface w-full text-left flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-blue-300 transition text-xs"><span class="truncate font-medium">${escapeCalendarHtml(e.deckTitle)}</span>${badge}</button>`;
+    };
+
+    let summaryPill = '';
+    if (pendingCount > 0) {
+        summaryPill = `<span class="cal-badge-pending text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-200">未完成 ${pendingCount}</span>`;
+    } else if (doneCount > 0) {
+        summaryPill = `<span class="cal-badge-done text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700 border border-green-200">今日全部完成</span>`;
+    } else {
+        summaryPill = `<span class="cal-muted text-[10px] text-gray-400">尚未開始</span>`;
+    }
+
+    let html = `
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">📋 管理課程提醒</span>
+            ${summaryPill}
+        </div>
+    `;
+
+    if (todayEntries.length > 0) {
+        html += `<div class="space-y-1.5">${todayEntries.map(e => makeRow(e)).join('')}</div>`;
+    } else {
+        html += `<div class="cal-muted text-[11px] text-gray-400 py-1.5 text-center">今天尚無進行中或已完成的階段課程</div>`;
+    }
+
+    if (upcomingDates.length > 0) {
+        const upcomingItems = [];
+        upcomingDates.slice(0, 4).forEach(dk => {
+            (byDate[dk] || []).filter(e => e.status === 'upcoming').forEach(e => {
+                upcomingItems.push(makeRow(e, dk));
+            });
+        });
+        if (upcomingItems.length > 0) {
+            html += `
+                <div class="pt-1.5 border-t border-gray-100 space-y-1.5">
+                    <div class="cal-muted text-[10px] font-bold text-gray-500">後續排程</div>
+                    ${upcomingItems.slice(0, 6).join('')}
+                </div>
+            `;
+        }
+    }
+
+    box.innerHTML = html;
+}
+
 // ============================================================
-// 🗓️ 主日曆渲染函數 (整合版)
+// 🗓️ 主日曆渲染函數（紅=學習中/未完成、綠=全部完成、白=未開始）
 // ============================================================
 function renderCalendar() {
     const grid = document.getElementById('calendarGrid');
@@ -12896,227 +13013,158 @@ function renderCalendar() {
 
     grid.innerHTML = '';
 
-    // 1. 確定當前年份月份
     if (typeof currentCalendarDate === 'undefined') window.currentCalendarDate = new Date();
-    
     const year = currentCalendarDate.getFullYear();
-    const month = currentCalendarDate.getMonth(); // 0-based
-
-    // 更新標題
+    const month = currentCalendarDate.getMonth();
     title.textContent = `${year}年 ${month + 1}月`;
 
-    // 2. 計算日期參數
-    const firstDayOfMonth = new Date(year, month, 1).getDay(); // 該月1號是星期幾
-    const daysInMonth = new Date(year, month + 1, 0).getDate(); // 該月有幾天
+    const firstDayOfMonth = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayStr = getSafeTodayString();
+    const byDate = getCourseCalendarData();
 
-    // 3. 準備數據來源
-    const historyList = Array.isArray(window.studyHistory) ? window.studyHistory : [];
-    
-    // 取得今日日期字串
-    const d = new Date();
-    const todayStr = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
-
-    // 4. 填充空白 (上個月的剩餘天數)
     for (let i = 0; i < firstDayOfMonth; i++) {
-        const emptyCell = document.createElement('div');
-        grid.appendChild(emptyCell);
+        grid.appendChild(document.createElement('div'));
     }
 
-    // 5. 填充日期 (核心邏輯)
     for (let day = 1; day <= daysInMonth; day++) {
-        const cell = document.createElement('div');
-        
-        // 格式化日期 key: YYYY/MM/DD
+        const cell = document.createElement('button');
+        cell.type = 'button';
         const mm = String(month + 1).padStart(2, '0');
         const dd = String(day).padStart(2, '0');
         const dateKey = `${year}/${mm}/${dd}`;
+        const entries = byDate[dateKey] || [];
+        const status = getDateCourseVisualStatus(entries);
+        const hasUpcoming = entries.some(e => e.status === 'upcoming');
 
-        // --- 🔍 A. 檢查是否有學習紀錄 (藍色邏輯) ---
-        let hasRecord = false;
-        let totalCount = 0;
-
-        if (dateKey === todayStr) {
-            const stats = window.dailyStudyStats || { newCount: 0, oldCount: 0 };
-            totalCount = (stats.newCount || 0) + (stats.oldCount || 0);
+        let cls = 'relative h-8 sm:h-9 flex items-center justify-center rounded-lg cursor-pointer transition-all text-xs border ';
+        if (status === 'red') {
+            cls += 'cal-day-red bg-red-100 text-red-700 font-bold border-red-300 hover:bg-red-200';
+        } else if (status === 'green') {
+            cls += 'cal-day-green bg-green-100 text-green-700 font-bold border-green-300 hover:bg-green-200';
         } else {
-            const record = historyList.find(h => h.date === dateKey);
-            if (record) {
-                totalCount = (record.new || 0) + (record.old || 0);
-            }
-        }
-        if (totalCount > 0) hasRecord = true;
-
-        // --- 🔍 B. 檢查排程是否全達成 (綠色邏輯) ---
-        // 呼叫上方的輔助函數
-        const isScheduleAllDone = isAllSchedulesCheckedForDate(dateKey);
-
-        const hasLogs = !!(window.trainingLogs && Array.isArray(window.trainingLogs[dateKey]) && window.trainingLogs[dateKey].length > 0);
-
-        // --- 🎨 設定樣式 ---
-        let className = "relative aspect-square flex flex-col items-center justify-center rounded-lg cursor-pointer transition-all duration-200 text-sm border ";
-
-        if (isScheduleAllDone) {
-            className += "bg-green-100 text-green-700 font-bold border-green-300 hover:bg-green-200 shadow-sm";
-        } else if (hasRecord) {
-            className += "bg-blue-100 text-blue-700 font-bold border-blue-200 hover:bg-blue-200";
-        } else {
-            className += "cal-empty-day text-gray-600 border-transparent hover:bg-gray-100";
+            cls += 'cal-day-white bg-white text-gray-700 border-gray-200 hover:bg-gray-100';
         }
 
-        // 標記「今天」
+        // 當日標記（若今天未完成即為紅色；已完成為綠色；未開始則白底細框）
         if (dateKey === todayStr) {
-            if (isScheduleAllDone) {
-                 className += " ring-2 ring-green-500 ring-offset-1";
-            } else {
-                 className += " ring-2 ring-blue-500 ring-offset-1";
-            }
-        }
-        if (dateKey === __selectedCalendarDateKey) {
-            className += " ring-4 ring-blue-300 ring-opacity-50";
+            if (status === 'red') cls += ' ring-2 ring-red-500 ring-offset-1';
+            else if (status === 'green') cls += ' ring-2 ring-green-500 ring-offset-1';
+            else cls += ' ring-2 ring-gray-400 ring-offset-1 font-bold';
         }
 
-        cell.className = className;
-        cell.innerHTML = `<span>${day}</span>${hasLogs ? '<span class="w-1.5 h-1.5 rounded-full bg-purple-500 absolute bottom-1"></span>' : ''}`;
-
-        // 綁定點擊事件
+        cell.className = cls;
+        cell.innerHTML = `<span>${day}</span>${hasUpcoming && status === 'white' ? '<span class="w-1 h-1 rounded-full bg-amber-400 absolute bottom-1"></span>' : ''}`;
         cell.onclick = () => {
             __selectedCalendarDateKey = dateKey;
-            Array.from(grid.children).forEach(c => c.classList.remove('ring-4', 'ring-blue-300', 'ring-opacity-50'));
-            cell.classList.add('ring-4', 'ring-blue-300', 'ring-opacity-50');
-            if (typeof showDateStats === 'function') showDateStats(dateKey);
+            showDateStats(dateKey);
         };
-
         grid.appendChild(cell);
     }
-    
-    // 🔥 最後：刷新下方的排程狀態文字 (確保同步)
+
+    renderCourseReminders(byDate, todayStr);
     if (typeof updateScheduleStatusDisplay === 'function') {
         updateScheduleStatusDisplay();
     }
 }
+
 function changeMonth(step) {
     currentCalendarDate.setMonth(currentCalendarDate.getMonth() + step);
     renderCalendar(currentCalendarDate);
 }
 
-
 // ============================================
-// 📊 顯示指定日期的詳細數據 (最終樣式版)
+// 📊 點日期跳出「當日學習紀錄」新視窗
 // ============================================
 function showDateStats(dateKey) {
-    const statsEl = document.getElementById('selectedDateStats');
-    if (!statsEl) return;
+    if (!document.getElementById('calendarDateDetailModal')) {
+        createCalendarDateDetailModalDOM();
+    }
+    const modal = document.getElementById('calendarDateDetailModal');
+    const header = document.getElementById('calendarDateDetailHeader');
+    const titleEl = document.getElementById('calendarDateDetailTitle');
+    const bodyEl = document.getElementById('calendarDateDetailBody');
+    if (!modal || !bodyEl) return;
 
-    // --- 1. 取得學習數據 (練習時間/卡片數) ---
-    const d = new Date();
-    const todayStr = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
-    
+    const todayStr = getSafeTodayString();
+    const byDate = getCourseCalendarData();
+    const entries = byDate[dateKey] || [];
+    const visualStatus = getDateCourseVisualStatus(entries);
+
     let n = 0, o = 0, timeSeconds = 0;
-
     if (dateKey === todayStr) {
-        // 今日數據
         const current = window.dailyStudyStats || { newCount: 0, oldCount: 0, studyTime: 0 };
         n = current.newCount || 0;
         o = current.oldCount || 0;
         timeSeconds = (typeof todayStudySeconds !== 'undefined') ? todayStudySeconds : (current.studyTime || 0);
     } else {
-        // 歷史數據
         const historyList = Array.isArray(window.studyHistory) ? window.studyHistory : [];
         const record = historyList.find(h => h.date === dateKey);
         if (record) {
             n = record.new || 0;
             o = record.old || 0;
-            timeSeconds = record.studySeconds || record.studyTime || 0; 
+            timeSeconds = record.studySeconds || record.studyTime || 0;
         }
     }
     const total = n + o;
 
-    __selectedCalendarDateKey = dateKey;
-    const logs = (window.trainingLogs && Array.isArray(window.trainingLogs[dateKey])) ? window.trainingLogs[dateKey] : [];
-    const typeStyle = {
-        card:   { icon: '✍️', cls: 'bg-blue-100 text-blue-700' },
-        quiz:   { icon: '📝', cls: 'bg-emerald-100 text-emerald-700' },
-        phase:  { icon: '🏆', cls: 'bg-amber-100 text-amber-700' },
-        listen: { icon: '🎧', cls: 'bg-purple-100 text-purple-700' },
-        manual: { icon: '📓', cls: 'bg-sky-100 text-sky-700' }
-    };
-    const logsHtml = logs.length > 0
-        ? logs.map(item => {
-            const st = typeStyle[item.type] || typeStyle.manual;
-            return `
-                <div class="tlog-surface flex items-start justify-between gap-2 p-2.5 rounded-lg bg-white border border-gray-200 text-xs">
-                    <div class="flex items-start gap-2 min-w-0 flex-1">
-                        <span class="px-1.5 py-0.5 rounded font-bold whitespace-nowrap ${st.cls}">${st.icon} ${escapeLogHtml(item.title)}</span>
-                        <div class="min-w-0 flex-1">
-                            <div class="break-words leading-relaxed">${escapeLogHtml(item.detail)}</div>
-                            <div class="tlog-muted text-[10px] text-gray-400 font-mono mt-0.5">${escapeLogHtml(item.time || '')}</div>
-                        </div>
-                    </div>
-                    <button type="button" onclick="deleteTrainingLogEntry('${dateKey}', '${escapeLogHtml(item.id)}')" class="tlog-muted text-gray-400 hover:text-red-500 font-bold px-1 leading-none flex-shrink-0" title="刪除此筆日誌">&times;</button>
-                </div>
-            `;
+    if (header) {
+        header.className = 'px-4 py-3 text-white flex items-center justify-between flex-shrink-0 ' +
+            (visualStatus === 'red' ? 'bg-red-600' : (visualStatus === 'green' ? 'bg-emerald-600' : 'bg-blue-600'));
+    }
+    if (titleEl) {
+        const suffix = visualStatus === 'red' ? '（未完成）' : (visualStatus === 'green' ? '（已完成）' : '');
+        titleEl.textContent = `${dateKey} 學習紀錄${suffix}`;
+    }
+
+    const itemsHtml = entries.length > 0
+        ? entries.map(e => {
+            const badge = e.status === 'done'
+                ? `<span class="cal-badge-done flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700 border border-green-200 whitespace-nowrap">${escapeCalendarHtml(e.phaseLabel)} 完成</span>`
+                : (e.status === 'pending'
+                    ? `<span class="cal-badge-pending flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-200 whitespace-nowrap">${escapeCalendarHtml(e.phaseLabel)} 未完成</span>`
+                    : `<span class="cal-badge-upcoming flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">${escapeCalendarHtml(e.phaseLabel)} 排程</span>`);
+            const safeId = escapeCalendarHtml(e.deckId);
+            const safeTitleAttr = escapeCalendarHtml(e.deckTitle).replace(/'/g, '&#39;');
+            return `<button type="button" onclick="jumpToDeckFromCalendar('${safeId}', '${safeTitleAttr}')" class="cal-surface w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-gray-200 hover:border-blue-300 transition text-xs"><span class="truncate font-medium">${escapeCalendarHtml(e.deckTitle)}</span>${badge}</button>`;
         }).join('')
-        : `<div class="tlog-muted text-xs text-gray-400 text-center py-3 italic">這一天尚無訓練日誌（練習會自動記錄，也能在下方手動補充心得）</div>`;
+        : `<div class="cal-muted text-xs text-gray-400 text-center py-4 italic">這一天尚未開始或無排程課程</div>`;
 
-    // --- 2. 輸出最終 HTML ---
-    statsEl.innerHTML = `
-    <div class="w-full space-y-4">
-        <div class="tlog-surface p-3 rounded-xl bg-white border border-gray-200">
-            <div class="mb-3 flex items-center">
-                <div class="w-1 h-4 bg-blue-500 rounded-full mr-2"></div>
-                <span class="font-bold text-sm">${dateKey} 學習紀錄</span>
-            </div>
-            <div class="flex items-end w-full justify-between gap-2 sm:gap-6 border-t border-gray-100 pt-3">
-                <div class="flex flex-col items-end pr-3 border-r border-gray-100 min-w-[82px]">
-                    <span class="text-lg font-bold leading-none font-mono">
-                        ${typeof formatStudyTime === 'function' ? formatStudyTime(timeSeconds) : '00:00'}
-                    </span>
-                    <span class="tlog-muted text-[10px] text-gray-400 font-medium mt-1.5 whitespace-nowrap">練習時間</span>
+    bodyEl.innerHTML = `
+        <div class="cal-surface p-3 rounded-xl bg-white border border-gray-200">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-col items-start pr-3 border-r border-gray-100 min-w-[72px]">
+                    <span class="text-base font-bold font-mono leading-none">${typeof formatStudyTime === 'function' ? formatStudyTime(timeSeconds) : '00:00'}</span>
+                    <span class="cal-muted text-[10px] text-gray-400 mt-1">練習時間</span>
                 </div>
-
-                <div class="flex flex-col items-end pr-2 min-w-[58px]">
-                    <span class="text-2xl font-black text-blue-600 leading-none">${total}</span>
-                    <span class="tlog-muted text-[10px] text-gray-400 font-medium mt-1.5 whitespace-nowrap">練習總數</span>
+                <div class="flex flex-col items-center px-2 min-w-[54px]">
+                    <span class="text-xl font-black text-blue-600 leading-none">${total}</span>
+                    <span class="cal-muted text-[10px] text-gray-400 mt-1">練習總數</span>
                 </div>
-
-                <div class="flex flex-col space-y-1.5 min-w-[104px] self-center">
-                    <div class="flex items-center justify-between bg-green-50 px-2.5 py-1 rounded-lg border border-green-100">
-                        <div class="flex items-center gap-1.5">
-                            <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
-                            <span class="text-[11px] text-gray-600 font-medium">新卡</span>
-                        </div>
-                        <span class="text-xs font-bold text-green-700">${n}</span>
+                <div class="flex flex-col gap-1 min-w-[84px]">
+                    <div class="flex items-center justify-between bg-green-50 px-2 py-0.5 rounded border border-green-100 text-[11px]">
+                        <span class="text-gray-600">新卡</span>
+                        <span class="font-bold text-green-700">${n}</span>
                     </div>
-                    <div class="flex items-center justify-between bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-100">
-                        <div class="flex items-center gap-1.5">
-                            <div class="w-1.5 h-1.5 rounded-full bg-orange-500"></div>
-                            <span class="text-[11px] text-gray-600 font-medium">舊卡</span>
-                        </div>
-                        <span class="text-xs font-bold text-orange-700">${o}</span>
+                    <div class="flex items-center justify-between bg-orange-50 px-2 py-0.5 rounded border border-orange-100 text-[11px]">
+                        <span class="text-gray-600">舊卡</span>
+                        <span class="font-bold text-orange-700">${o}</span>
                     </div>
                 </div>
             </div>
         </div>
-
-        <div class="space-y-2">
+        <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-                <div class="flex items-center gap-1.5">
-                    <span class="text-sm font-bold">📓 訓練日誌</span>
-                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700">${logs.length} 筆</span>
-                </div>
-                <span class="tlog-muted text-[10px] text-gray-400">跨零點永久保留</span>
+                <span class="text-xs font-bold">課程練習情況</span>
+                <span class="text-[11px] font-bold ${visualStatus === 'red' ? 'text-red-500' : (visualStatus === 'green' ? 'text-emerald-600' : 'cal-muted text-gray-400')}">${dateKey}</span>
             </div>
-            <div class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
-                ${logsHtml}
-            </div>
-            <div class="flex items-center gap-2 pt-1">
-                <input type="text" id="trainingLogInput" placeholder="新增 ${dateKey} 的訓練心得或明日計畫…" onkeydown="if(event.key==='Enter'){event.preventDefault();addManualTrainingLogEntry('${dateKey}');}" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs text-gray-700 focus:ring-2 focus:ring-purple-400 outline-none">
-                <button type="button" onclick="addManualTrainingLogEntry('${dateKey}')" class="flex-shrink-0 px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition whitespace-nowrap">新增</button>
-            </div>
+            ${itemsHtml}
         </div>
-    </div>
     `;
+
+    modal.classList.remove('hidden');
 }
+
 // ==========================================
 // 📊 2. 學習趨勢曲線圖 (專屬新視窗)
 // ==========================================
@@ -15643,11 +15691,8 @@ async function coreAppInitialization() {
             try { await initDailyStats(); } catch (e) {}
         }
 
-        // 3. 初始化計時器與訓練日誌
+        // 3. 初始化計時器
         await initStudyTimer();
-        if (typeof loadTrainingLogs === 'function') {
-            try { await loadTrainingLogs(); } catch (e) {}
-        }
 
         // 4. 事件監聽
         try {
@@ -15675,6 +15720,10 @@ async function coreAppInitialization() {
 
             if (typeof renderDailyStatsUI === 'function') try { renderDailyStatsUI(); } catch(e){}
             if (typeof renderDeckList === 'function') renderDeckList();
+            if (typeof syncAutoOpenCalendarToggleUI === 'function') syncAutoOpenCalendarToggleUI();
+            if (typeof getAutoOpenCalendarSetting === 'function' && getAutoOpenCalendarSetting() && typeof openCalendarModal === 'function') {
+                openCalendarModal();
+            }
 
         }, 500);
 
@@ -16898,7 +16947,6 @@ async function executeMainAction() {
                 allCards: allCards,
                 studyHistory: window.studyHistory || [],       // 新增
                 dailyStudyStats: window.dailyStudyStats || {}, // 新增
-                trainingLogs: window.trainingLogs || {},       // 新增訓練日誌
                 meta: { title: rawTitle, date: new Date().toISOString() },
                 version: 2.1 // 升級版本號
             };
@@ -20101,10 +20149,6 @@ async function __nqShowSummary() {
 
     const deck = (__nqState.deckId && Array.isArray(decks)) ? decks.find(d => d.id === __nqState.deckId) : null;
     if (deck) {
-        if (typeof addAutoTrainingLog === 'function') {
-            const modeLabel = (__nqState.mode === 'cloze') ? '句型挖空' : '中英快刷';
-            addAutoTrainingLog('quiz', `名詞${modeLabel} ${pct}%`, `${deck.title}（答對 ${__nqState.correct} / ${total} 題）`).catch(() => {});
-        }
         const curPhase = Number(deck.learningPhase || 0);
         deck.nounQuizLastScore = pct;
         deck.nounQuizLastPhase = curPhase;
