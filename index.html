@@ -466,6 +466,30 @@
             border-color: #475569 !important;
             color: #f1f5f9 !important;
         }
+        html.dark-mode #androidTtsGuideCard {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark-mode .atg-brand-card {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark-mode .atg-brand-card .atg-path {
+            color: #93c5fd !important;
+        }
+        html.dark-mode .atg-brand-card .atg-note {
+            color: #cbd5e1 !important;
+        }
+        html.dark-mode .atg-tip-box {
+            background-color: rgba(120, 53, 15, 0.35) !important;
+            border-color: #f59e0b !important;
+            color: #fef3c7 !important;
+        }
+        html.dark-mode #ttsVoiceSettingRow.is-android-clickable:hover {
+            background-color: rgba(30, 41, 59, 0.7) !important;
+        }
         html.dark-mode #ttsVoiceAndroidGuide {
             background-color: rgba(12, 74, 110, 0.35) !important;
             border-color: #38bdf8 !important;
@@ -2157,17 +2181,20 @@
         </div>
     </div>
 
-    <div class="p-4 border-t border-gray-100 space-y-2.5">
-        <div class="flex items-center gap-3 min-w-0">
-            <div class="p-2 bg-sky-100 rounded-lg text-sky-600 flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                </svg>
+    <div id="ttsVoiceSettingRow" onclick="handleTtsVoiceRowClick(event)" class="p-4 border-t border-gray-100 space-y-2.5 transition">
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="p-2 bg-sky-100 rounded-lg text-sky-600 flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-gray-700 font-medium">英文發音語音</p>
+                    <p id="ttsVoiceSubLabel" class="text-xs text-gray-400">預設自動挑選最自然語音（Edge Natural ＞ Google）</p>
+                </div>
             </div>
-            <div class="min-w-0">
-                <p class="text-gray-700 font-medium">英文發音語音</p>
-                <p id="ttsVoiceSubLabel" class="text-xs text-gray-400">預設自動挑選最自然語音（Edge Natural ＞ Google）</p>
-            </div>
+            <span id="ttsVoiceAndroidArrow" class="hidden flex-shrink-0 text-xs font-bold text-sky-600 whitespace-nowrap">設定教學 ›</span>
         </div>
         <div id="ttsVoiceBrowserControls" class="flex items-center gap-2">
             <select id="ttsVoiceSelect" onchange="setPreferredTtsVoiceName(this.value)" class="flex-1 min-w-0 px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-medium text-gray-700 focus:ring-2 focus:ring-purple-400 outline-none">
@@ -2175,13 +2202,8 @@
             </select>
             <button type="button" id="ttsVoicePreviewBtn" onclick="previewSelectedTtsVoice()" class="flex-shrink-0 px-3 py-2 rounded-lg border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-bold transition whitespace-nowrap">試聽</button>
         </div>
-        <div id="ttsVoiceAndroidGuide" class="hidden rounded-lg bg-sky-50 border border-sky-200 px-3 py-2.5 text-xs text-sky-900 leading-relaxed space-y-1">
-            <div class="font-bold">📱 Android App 會使用手機系統語音</div>
-            <div>想換更自然的人聲，請到手機：</div>
-            <div>1. <strong>設定 → 系統 → 語言與輸入 → 文字轉語音輸出</strong></div>
-            <div>2. 偏好引擎選擇 <strong>Google 語音服務</strong></div>
-            <div>3. 點右側 <strong>⚙ 齒輪 → 安裝語音資料 → 英文（美國）</strong>，挑選喜歡的人聲</div>
-            <div class="text-[11px] opacity-80">（三星／小米等手機可直接於設定上方搜尋「文字轉語音」）</div>
+        <div id="ttsVoiceAndroidGuide" class="hidden rounded-lg bg-sky-50 border border-sky-200 px-3 py-2 text-xs text-sky-900 flex items-center justify-between gap-2">
+            <span>📱 Android 使用手機系統語音，點此查看各品牌更換人聲教學</span>
         </div>
     </div>
 
@@ -2966,6 +2988,64 @@
                 <button type="button" onclick="restartNounQuiz()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">再刷一輪</button>
                 <button type="button" onclick="closeNounQuizModal()" class="w-full py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-sm transition">返回學習集</button>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- Android 各品牌文字轉語音人聲設定教學 Modal -->
+<div id="androidTtsGuideModal" class="fixed inset-0 bg-gray-900/70 backdrop-blur-sm hidden flex items-center justify-center z-[180] p-4" onclick="if (event.target === this) closeAndroidTtsGuideModal()">
+    <div id="androidTtsGuideCard" class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[88vh] overflow-hidden flex flex-col border border-gray-200">
+        <div class="px-4 py-3.5 bg-gradient-to-r from-sky-600 to-indigo-600 text-white flex items-center justify-between flex-shrink-0">
+            <div class="min-w-0">
+                <div class="font-bold text-base">Android 更換英文發音人聲教學</div>
+                <div class="text-[11px] opacity-90">收錄台灣常見 Android 手機／平板設定路徑</div>
+            </div>
+            <button type="button" onclick="closeAndroidTtsGuideModal()" class="text-white/90 hover:text-white text-2xl font-bold leading-none px-1">&times;</button>
+        </div>
+
+        <div class="p-4 overflow-y-auto flex-1 space-y-2.5 text-xs leading-relaxed">
+            <div class="atg-brand-card rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
+                <div class="font-bold text-sm">📱 小米 / Redmi / POCO（HyperOS / MIUI）</div>
+                <div class="atg-path font-semibold text-blue-700">設定 ＞ 更多設定 ＞ 語言與輸入法 ＞ 文字轉語音輸出 ＞ 偏好引擎（「Google 語音辨識與合成」）＞ 點擊偏好引擎右側「＞」＞ 安裝語音資料 ＞ 英文（美國）</div>
+                <div class="atg-note text-[11px] text-gray-500">若找不到右側「＞」或齒輪，請先到 Play 商店更新「Google 語音辨識與合成」。</div>
+            </div>
+
+            <div class="atg-brand-card rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
+                <div class="font-bold text-sm">📱 三星 Samsung（One UI）</div>
+                <div class="atg-path font-semibold text-blue-700">設定 ＞ 一般管理 ＞ 文字轉語音輸出 ＞ 偏好的引擎（建議選「Google 語音辨識及合成」）＞ 點右側 ⚙ 齒輪 ＞ 安裝語音資料 ＞ 英文（美國）</div>
+                <div class="atg-note text-[11px] text-gray-500">也可用 Samsung 文字轉語音，但 Google 語音通常較自然。</div>
+            </div>
+
+            <div class="atg-brand-card rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
+                <div class="font-bold text-sm">📱 Google Pixel / 原生 Android</div>
+                <div class="atg-path font-semibold text-blue-700">設定 ＞ 系統 ＞ 語言 ＞ 語音 ＞ 文字轉語音輸出 ＞ 偏好引擎（「Google 語音辨識與合成」）＞ 點右側 ⚙ 齒輪 ＞ 安裝語音資料 ＞ 英文（美國）</div>
+            </div>
+
+            <div class="atg-brand-card rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
+                <div class="font-bold text-sm">📱 OPPO / realme（ColorOS / realme UI）</div>
+                <div class="atg-path font-semibold text-blue-700">設定 ＞ 其他設定（或系統設定）＞ 無障礙（協助工具）＞ 視覺 ＞ 文字轉語音輸出 ＞ 偏好的引擎（「Google 語音辨識及合成」）＞ 點右側 ⚙ 齒輪 ＞ 安裝語音資料 ＞ 英文（美國）</div>
+            </div>
+
+            <div class="atg-brand-card rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
+                <div class="font-bold text-sm">📱 vivo / iQOO（Funtouch OS）</div>
+                <div class="atg-path font-semibold text-blue-700">設定 ＞ 快捷與協助 ＞ 無障礙 ＞ 文字轉語音輸出 ＞ 偏好的引擎（「Google 語音辨識及合成」）＞ 點右側 ⚙ 齒輪 ＞ 安裝語音資料 ＞ 英文（美國）</div>
+            </div>
+
+            <div class="atg-brand-card rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
+                <div class="font-bold text-sm">📱 ASUS 華碩（ZenUI） / Sony Xperia</div>
+                <div class="atg-path font-semibold text-blue-700">設定 ＞ 系統 ＞ 語言與輸入 ＞ 文字轉語音輸出 ＞ 偏好引擎（「Google 語音辨識及合成」）＞ 點右側 ⚙ 齒輪 ＞ 安裝語音資料 ＞ 英文（美國）</div>
+            </div>
+
+            <div class="atg-tip-box rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-900 space-y-1">
+                <div class="font-bold">💡 共通小撇步</div>
+                <div>• 找不到路徑時，直接打開手機<strong>設定</strong>，在最上方搜尋「<strong>文字轉語音</strong>」最快！</div>
+                <div>• 下載「英文（美國）」後，可點選試聽 <strong>語音 I / II / III / IV…</strong> 挑選喜歡的男聲或女聲。</div>
+                <div>• 若引擎列表只有舊版系統音，請到 <strong>Google Play 商店</strong> 免費安裝／更新「<strong>Google 語音辨識與合成</strong>」。</div>
+            </div>
+        </div>
+
+        <div class="px-4 py-3 border-t border-gray-200/70 flex-shrink-0">
+            <button type="button" onclick="closeAndroidTtsGuideModal()" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow transition">知道了</button>
         </div>
     </div>
 </div>
@@ -13963,20 +14043,55 @@ function pickBestTtsVoice(lang = 'en-US') {
     return best;
 }
 
+function isAndroidNativeTtsMode() {
+    return (typeof TTS !== 'undefined') || (typeof window !== 'undefined' && !!window.__FORCE_ANDROID_TTS_GUIDE);
+}
+
 function syncTtsVoicePlatformUI() {
+    const row = document.getElementById('ttsVoiceSettingRow');
+    const arrow = document.getElementById('ttsVoiceAndroidArrow');
     const browserCtrl = document.getElementById('ttsVoiceBrowserControls');
     const androidGuide = document.getElementById('ttsVoiceAndroidGuide');
     const subLabel = document.getElementById('ttsVoiceSubLabel');
-    const isAndroidNative = (typeof TTS !== 'undefined') || (typeof window !== 'undefined' && !!window.__FORCE_ANDROID_TTS_GUIDE);
+    const isAndroidNative = isAndroidNativeTtsMode();
     if (browserCtrl) browserCtrl.classList.toggle('hidden', isAndroidNative);
     if (androidGuide) androidGuide.classList.toggle('hidden', !isAndroidNative);
+    if (arrow) arrow.classList.toggle('hidden', !isAndroidNative);
+    if (row) {
+        row.classList.toggle('cursor-pointer', isAndroidNative);
+        row.classList.toggle('is-android-clickable', isAndroidNative);
+        row.classList.toggle('hover:bg-gray-50', isAndroidNative);
+    }
     if (subLabel) {
         subLabel.textContent = isAndroidNative
-            ? 'Android 使用手機系統文字轉語音引擎'
+            ? '點擊查看 Android 各品牌更換人聲教學'
             : '預設自動挑選最自然語音（Edge Natural ＞ Google）';
     }
     return isAndroidNative;
 }
+
+function handleTtsVoiceRowClick(event) {
+    if (!isAndroidNativeTtsMode()) return;
+    if (event && event.target && (event.target.closest('#ttsVoiceSelect') || event.target.closest('#ttsVoicePreviewBtn'))) return;
+    openAndroidTtsGuideModal();
+}
+
+function openAndroidTtsGuideModal() {
+    const m = document.getElementById('androidTtsGuideModal');
+    if (m) m.classList.remove('hidden');
+}
+
+function closeAndroidTtsGuideModal() {
+    const m = document.getElementById('androidTtsGuideModal');
+    if (m) m.classList.add('hidden');
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const m = document.getElementById('androidTtsGuideModal');
+        if (m && !m.classList.contains('hidden')) closeAndroidTtsGuideModal();
+    }
+});
 
 function populateTtsVoiceSelect() {
     const isNative = syncTtsVoicePlatformUI();
