@@ -483,6 +483,12 @@
             border-color: #f87171 !important;
             color: #fecaca !important;
         }
+        html.dark-mode .diff-word-wrong .text-emerald-700 {
+            color: #6ee7b7 !important;
+        }
+        html.dark-mode .diff-word-wrong .text-gray-400 {
+            color: #cbd5e1 !important;
+        }
         html.dark-mode .diff-word-missing {
             background-color: rgba(146, 64, 14, 0.35) !important;
             border-color: #fbbf24 !important;
@@ -14249,18 +14255,56 @@ function __lcsWordAlign(userWords, correctWords) {
     while (i < m) { ops.push({ type: 'extra', u: userWords[i++], c: '' }); }
     while (j < n) { ops.push({ type: 'missing', u: '', c: correctWords[j++] }); }
 
-    // 合併相鄰 extra + missing 為 sub（若相似度夠高，更直覺顯示「你打/念成 X → 應為 Y」）
+    // 智慧合併連續非 ok 區塊：僅在「你打／念的字」與「正確字」相似度 ≥ 0.45 時配對為錯字替換，避免把 very 錯配成 all
+    const simFn = (a, b) => {
+        const na = __normWordForDiff(a);
+        const nb = __normWordForDiff(b);
+        if (!na || !nb) return 0;
+        if (typeof calculateSimilarity === 'function') return calculateSimilarity(na, nb);
+        return na === nb ? 1 : 0;
+    };
     const merged = [];
-    for (let k = 0; k < ops.length; k++) {
-        const cur = ops[k];
-        const nxt = ops[k + 1];
-        if (nxt && ((cur.type === 'extra' && nxt.type === 'missing') || (cur.type === 'missing' && nxt.type === 'extra'))) {
-            const uW = cur.type === 'extra' ? cur.u : nxt.u;
-            const cW = cur.type === 'missing' ? cur.c : nxt.c;
-            merged.push({ type: 'sub', u: uW, c: cW });
+    let k = 0;
+    while (k < ops.length) {
+        if (ops[k].type === 'ok') {
+            merged.push(ops[k++]);
+            continue;
+        }
+        const extras = [];
+        const missings = [];
+        while (k < ops.length && ops[k].type !== 'ok') {
+            if (ops[k].type === 'extra') extras.push(ops[k].u);
+            else if (ops[k].type === 'missing') missings.push(ops[k].c);
+            else if (ops[k].type === 'sub') { extras.push(ops[k].u); missings.push(ops[k].c); }
             k++;
-        } else {
-            merged.push(cur);
+        }
+        const usedE = new Set();
+        const usedM = new Set();
+        const pairs = new Map(); // missingIndex -> extraWord
+        // 貪婪選出最相似配對（>= 0.45）
+        while (true) {
+            let bestS = 0.449;
+            let bestE = -1, bestM = -1;
+            for (let ei = 0; ei < extras.length; ei++) {
+                if (usedE.has(ei)) continue;
+                for (let mi = 0; mi < missings.length; mi++) {
+                    if (usedM.has(mi)) continue;
+                    const s = simFn(extras[ei], missings[mi]);
+                    if (s > bestS) { bestS = s; bestE = ei; bestM = mi; }
+                }
+            }
+            if (bestE === -1) break;
+            usedE.add(bestE);
+            usedM.add(bestM);
+            pairs.set(bestM, extras[bestE]);
+        }
+        // 先輸出未配對的多打字，再按目標句順序輸出漏字／錯字配對
+        for (let ei = 0; ei < extras.length; ei++) {
+            if (!usedE.has(ei)) merged.push({ type: 'extra', u: extras[ei], c: '' });
+        }
+        for (let mi = 0; mi < missings.length; mi++) {
+            if (pairs.has(mi)) merged.push({ type: 'sub', u: pairs.get(mi), c: missings[mi] });
+            else merged.push({ type: 'missing', u: '', c: missings[mi] });
         }
     }
     return merged;
