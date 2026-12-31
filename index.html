@@ -2225,6 +2225,9 @@
             <button id="spellSubmitBtn" class="flex-1 sm:flex-none bg-emerald-600 text-white px-7 py-2.5 rounded-xl text-sm sm:text-base font-bold shadow-md hover:bg-emerald-700 active:scale-[0.98] transition">
                 送出答案
             </button>
+            <button type="button" id="spellOralPracticeBtn" onclick="openCurrentSpellingCardOral()" class="bg-purple-600 text-white px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold shadow-md hover:bg-purple-700 active:scale-[0.98] transition hidden">
+                🎙️ 口說練習
+            </button>
             <button id="spellNextBtn" class="flex-1 sm:flex-none bg-teal-600 text-white px-7 py-2.5 rounded-xl text-sm sm:text-base font-bold shadow-md hover:bg-teal-700 active:scale-[0.98] transition hidden">
                 下一題 &rarr;
             </button>
@@ -11966,6 +11969,8 @@ function renderSpellingCard() {
     spellInput.value = '';
     spellInput.disabled = false;
     if (typeof syncSpellSpeakBtnAccess === 'function') syncSpellSpeakBtnAccess(false);
+    const oralManualBtn = document.getElementById('spellOralPracticeBtn');
+    if (oralManualBtn) oralManualBtn.classList.add('hidden');
     // 更新現代化拼寫進度條
     const svp = document.getElementById('spellVisualProgressBar');
     if (svp && spellingCards.length > 0) {
@@ -12191,7 +12196,13 @@ async function handleSpellSubmit() {
     // ============================================================
     // 3. 比對答案與 UI 處理
     // ============================================================
-    const clean = (str) => str.replace(/[?.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").replace(/\s{2,}/g," ").trim();
+    const clean = (str) => String(str || '')
+        .replace(/[‘’']/g, '')
+        .replace(/[“”"]/g, '')
+        .replace(/[—–…，。！？；：、（）《》【】]/g, ' ')
+        .replace(/[?.,\/#!$%\^&\*;:{}=\-_`~()]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
     const cleanUserInput = clean(userInput);
     const cleanCorrectTerm = clean(correctTerm);
 
@@ -12326,6 +12337,9 @@ async function handleSpellSubmit() {
 
     if (typeof pronunciationModalTimer !== 'undefined' && pronunciationModalTimer) clearTimeout(pronunciationModalTimer);
     if (typeof spellingAudioDelayTimer !== 'undefined' && spellingAudioDelayTimer) clearTimeout(spellingAudioDelayTimer);
+
+    const oralManualBtn = document.getElementById('spellOralPracticeBtn');
+    if (oralManualBtn) oralManualBtn.classList.toggle('hidden', !isOralOn);
 
     if (isAnswerCorrect && isOralOn) {
         pronunciationModalTimer = setTimeout(() => {
@@ -13688,8 +13702,20 @@ function openPronunciationModal(card) {
         setMicVisualStatus('idle'); 
     }
 
+    modal.style.display = 'flex';
     modal.classList.remove('hidden');
     modal.classList.add('flex');
+}
+
+function openCurrentSpellingCardOral() {
+    const card = (typeof spellingCards !== 'undefined' && Array.isArray(spellingCards))
+        ? spellingCards[currentSpellingCardIndex]
+        : null;
+    if (!card) return;
+    const orig = (typeof cards !== 'undefined' && Array.isArray(cards))
+        ? (cards.find(c => String(c.id) === String(card.id)) || card)
+        : card;
+    openPronunciationModal(orig);
 }
 function playPronunciationAudio(card) {
     // 🔥 [需求 3] 取得「帶停頓」的文字
@@ -13705,22 +13731,17 @@ function playPronunciationAudio(card) {
     }
 }
 
-// 關閉視窗 (範例)
+// 關閉視窗
 document.getElementById('skipPronunciationBtn').onclick = () => {
-    document.getElementById('pronunciationModal').classList.add('hidden');
-    // 記得停止發音
-    if (typeof TTS !== 'undefined' && typeof TTS.stop === 'function') TTS.stop();
-    else if (typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.cancel();
+    closePronunciationModal();
 };
 function closePronunciationModal() {
     const modal = document.getElementById('pronunciationModal');
     
     if (modal) {
-        // 1. 隱藏視窗
         modal.classList.add('hidden');
-        
-        // 🔥 關鍵修改：務必移除 flex，否則下次開啟時可能無法正確置中或樣式衝突
-        modal.classList.remove('flex'); 
+        modal.classList.remove('flex');
+        modal.style.display = 'none';
     }
 
     // 2. 停止語音辨識 (麥克風)
