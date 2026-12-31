@@ -505,9 +505,39 @@
             background-color: rgba(16, 185, 129, 0.4) !important;
             color: #d1fae5 !important;
         }
-        html.dark-mode #pronunciationModal > div {
+        @keyframes oralPulseRing {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+            50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+        }
+        #oralMicRing.is-listening {
+            animation: oralPulseRing 1.4s ease-in-out infinite;
+            background-color: rgba(16, 185, 129, 0.18);
+        }
+        html.dark-mode #pronunciationModalCard {
             background-color: #1e293b !important;
+            border-color: #334155 !important;
             color: #f1f5f9 !important;
+        }
+        html.dark-mode #pronounceCardContainer {
+            background-image: none !important;
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+        }
+        html.dark-mode #pronounceTargetWord {
+            color: #93c5fd !important;
+        }
+        html.dark-mode .oral-muted {
+            color: #94a3b8 !important;
+        }
+        html.dark-mode .oral-demo-btn {
+            background-color: #0f172a !important;
+            border-color: #475569 !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark-mode .oral-skip-btn {
+            background-color: #334155 !important;
+            border-color: #475569 !important;
+            color: #e2e8f0 !important;
         }
         html.dark-mode #pronounceDefinitionText {
             color: #f8fafc !important;
@@ -2122,42 +2152,68 @@
                 </div>
             </header>
 
-<div id="pronunciationModal" class="fixed inset-0 bg-gray-900/85 backdrop-blur-sm flex items-center justify-center z-[9999] hidden p-4">
-    <div class="bg-white p-6 rounded-2xl shadow-2xl w-full max-w-sm mx-4 text-center space-y-4 relative overflow-hidden">
-        
-        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-purple-400 to-blue-500"></div>
-
-        <div id="pronounceCardContainer" class="cursor-pointer flex flex-col items-center justify-center min-h-[10rem] transition-colors hover:bg-gray-50 rounded-xl p-2 select-none">
-            
-            <img id="pronounceImage" src="" class="w-64 h-64 object-contain rounded-lg mb-4 hidden border border-gray-100 shadow-sm">
-
-            <div id="pronounceContentDef" class="w-full">
-                <p id="pronounceDefinitionText" class="text-2xl font-bold text-gray-800 leading-relaxed break-words"></p>
-                <p class="text-xs text-gray-400 mt-4 animate-pulse">(點擊查看答案)</p>
+<div id="pronunciationModal" class="fixed inset-0 bg-gray-900/80 backdrop-blur-sm flex items-center justify-center z-[9999] hidden p-3">
+    <div id="pronunciationModalCard" class="bg-white rounded-3xl shadow-2xl border border-gray-200 w-full max-w-sm overflow-hidden flex flex-col max-h-[92vh]">
+        <!-- 質感漸層標題列 -->
+        <div class="bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 px-4 py-3 text-white flex items-center justify-between gap-2 flex-shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-base font-extrabold tracking-tight">🎙️ 口說練習</span>
+                <span id="oralBestBadge" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white/20 text-white whitespace-nowrap">最佳 0%</span>
             </div>
-
-            <div id="pronounceContentTerm" class="hidden w-full">
-                <p id="pronounceTargetWord" class="text-4xl font-extrabold text-blue-600 tracking-wide break-words"></p>
-                <p id="pronounceTargetPhonetics" class="text-lg text-gray-400 mt-2 font-mono"></p>
-            </div>
-        </div>
-
-        <div id="pronounceStatus" class="min-h-[2rem] h-auto text-sm font-medium text-gray-600 break-words px-4 leading-normal">
-            點擊麥克風開始
-        </div>
-
-        <div class="flex justify-center">
-            <button id="oralMicBtn" onclick="toggleSpeechRecognition()" 
-                class="w-20 h-20 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition-all duration-200 border-4 border-transparent focus:outline-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-                </svg>
+            <button type="button" onclick="closePronunciationModal()" class="text-white/90 hover:text-white hover:bg-white/15 rounded-full p-1 transition" title="關閉">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
 
-        <button id="skipPronunciationBtn" class="text-gray-400 hover:text-gray-600 text-sm underline mt-2">
-            略過
-        </button>
+        <div class="p-4 overflow-y-auto flex-1 space-y-3.5 text-center">
+            <!-- 題目／答案翻轉卡片 -->
+            <div id="pronounceCardContainer" class="oral-target-card cursor-pointer rounded-2xl bg-gradient-to-b from-purple-50/70 to-white border border-purple-200/80 p-4 min-h-[8.5rem] flex flex-col items-center justify-center transition hover:shadow-md select-none">
+                <img id="pronounceImage" src="" class="w-40 h-40 object-contain rounded-xl mb-3 hidden border border-gray-100 shadow-sm">
+                <div id="pronounceContentDef" class="w-full space-y-2">
+                    <p id="pronounceDefinitionText" class="text-lg sm:text-xl font-extrabold text-gray-800 leading-relaxed break-words"></p>
+                    <p class="oral-muted text-[11px] font-medium text-gray-400">輕點卡片可偷看英文句子</p>
+                </div>
+                <div id="pronounceContentTerm" class="hidden w-full space-y-1.5">
+                    <p id="pronounceTargetWord" class="text-xl sm:text-2xl font-extrabold text-indigo-600 leading-snug break-words"></p>
+                    <p id="pronounceTargetPhonetics" class="text-xs text-gray-400 font-mono"></p>
+                    <p class="oral-muted text-[11px] text-gray-400 pt-1">再點一次切回中文提示</p>
+                </div>
+            </div>
+
+            <!-- 示範發音快捷列 -->
+            <div class="flex items-center justify-center gap-2">
+                <button type="button" onclick="event.stopPropagation(); replayCurrentPronunciationTarget(1)" class="oral-demo-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-sky-50 border border-sky-200 text-sky-700 hover:bg-sky-100 active:scale-95 transition">
+                    🔊 正常示範
+                </button>
+                <button type="button" onclick="event.stopPropagation(); replayCurrentPronunciationTarget(0.7)" class="oral-demo-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-purple-50 border border-purple-200 text-purple-700 hover:bg-purple-100 active:scale-95 transition">
+                    🐢 慢速 0.7x
+                </button>
+            </div>
+
+            <!-- 辨識狀態與智慧除錯面板 -->
+            <div id="pronounceStatus" class="min-h-[2.25rem] text-xs font-medium text-gray-600 break-words leading-normal">
+                點擊下方麥克風，清楚念出英文句子
+            </div>
+
+            <!-- 錄音主按鈕 -->
+            <div class="flex flex-col items-center gap-2 pt-1">
+                <div id="oralMicRing" class="rounded-full p-1.5 transition-all duration-300">
+                    <button id="oralMicBtn" onclick="toggleSpeechRecognition()"
+                        class="w-16 h-16 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-lg flex items-center justify-center transition-all duration-200 active:scale-95 focus:outline-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                        </svg>
+                    </button>
+                </div>
+                <span id="oralMicHint" class="oral-muted text-[11px] font-medium text-gray-400">點一下開始錄音</span>
+            </div>
+
+            <div class="flex items-center justify-center gap-3 pt-1">
+                <button id="skipPronunciationBtn" type="button" class="oral-skip-btn px-4 py-1.5 rounded-full text-xs font-bold border border-gray-300 bg-gray-100 text-gray-600 hover:bg-gray-200 transition">
+                    略過此題
+                </button>
+            </div>
+        </div>
     </div>
 </div>   
             
@@ -2173,7 +2229,7 @@
                 <span id="spell-incorrect-count">錯誤: 0</span>
             </div>
         </div>
-        <button type="button" onclick="initAppSettings(); document.getElementById('settingsModal').classList.remove('hidden')" title="點擊開啟系統設定" class="flex-shrink-0 cursor-pointer focus:outline-none">
+        <button type="button" id="quickOralToggleBtn" onclick="togglePronunciationModeQuick()" title="點擊直接開關口說練習" class="flex-shrink-0 cursor-pointer focus:outline-none active:scale-95 transition">
             <span id="pronunciationStatusText" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/20 text-white whitespace-nowrap transition-colors">口說練習：關</span>
         </button>
     </div>
@@ -2319,25 +2375,7 @@
         <div class="p-3 overflow-y-auto flex-1">
             <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
                 
-                <div class="flex items-center justify-between gap-2.5 px-3 py-2.5">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="p-1.5 bg-purple-100 rounded-lg text-purple-600 flex-shrink-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd" />
-                            </svg>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-sm text-gray-700 font-medium leading-tight">口說練習</p>
-                            <p class="text-[11px] text-gray-400 leading-tight mt-0.5">啟用後需朗讀卡片</p>
-                        </div>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
-                        <input type="checkbox" id="pronunciationModeToggle" class="sr-only peer" onchange="updatePronunciationStatusDisplay()">
-                        <div class="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600"></div>
-                    </label>
-                </div>
-
-                <div id="inputHintSettingRow" class="flex items-center justify-between gap-2.5 px-3 py-2.5 border-t border-gray-100">
+                <div id="inputHintSettingRow" class="flex items-center justify-between gap-2.5 px-3 py-2.5">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <div class="p-1.5 bg-blue-100 rounded-lg text-blue-600 flex-shrink-0">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -12298,7 +12336,8 @@ async function handleSpellSubmit() {
         note1Container.innerHTML = `<div class="text-sm mt-2 text-gray-900 border-l-4 border-yellow-500 bg-yellow-50 p-3 rounded shadow-sm text-left"><p class="font-bold text-orange-800 mb-1">📝 筆記 1:</p><div class="leading-relaxed text-orange-700">${formatNoteKeywords(originalCard.notes)}</div></div>`;
     }
     if (note2Container && originalCard.notes2) {
-        note2Container.innerHTML = `<div class="text-sm mt-2 text-gray-900 border-l-4 border-blue-500 bg-blue-50 p-3 rounded shadow-sm text-left"><p class="font-bold text-blue-800 mb-1">📝 筆記 2:</p><div class="leading-relaxed text-orange-700">${formatNoteKeywords(originalCard.notes2)}</div></div>`;
+        const preparedNotes2 = String(originalCard.notes2).replace(/[;；]\s*(?=[\u4e00-\u9fff]{1,12}(?:\s?[\/／]\s?[\u4e00-\u9fff]{1,12})*[:：])/g, '\n');
+        note2Container.innerHTML = `<div class="text-sm mt-2 text-gray-900 border-l-4 border-blue-500 bg-blue-50 p-3 rounded shadow-sm text-left"><p class="font-bold text-blue-800 mb-1">📝 筆記 2:</p><div class="leading-relaxed text-orange-700">${formatNoteKeywords(preparedNotes2)}</div></div>`;
     }
 
     // 書籤移除檢查 (達標即移除)
@@ -13616,7 +13655,10 @@ function openPronunciationModal(card) {
     if (modal.parentNode !== document.body) document.body.appendChild(modal);
     modal.style.zIndex = '9999';
 
-    currentPronunciationCard = card; 
+    currentPronunciationCard = card;
+    __oralBestSimilarity = 0;
+    const bestBadge = document.getElementById('oralBestBadge');
+    if (bestBadge) { bestBadge.classList.add('hidden'); bestBadge.textContent = '最佳 0%'; }
 
     // 取得 DOM 元素
     const defContainer = document.getElementById('pronounceContentDef');
@@ -14030,8 +14072,10 @@ function startSpeechRecognition() {
     // 💻 B. Web Speech API (網頁版)
     // ============================================
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-        alert("不支援語音辨識");
-        setMicVisualStatus('error');
+        if (statusEl) {
+            statusEl.innerHTML = '<div class="oral-diag-box rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-800">⚠️ 此瀏覽器不支援語音辨識，建議使用 Chrome、Edge、Safari 或 Android App。</div>';
+        }
+        setMicVisualStatus('idle', false);
         isMicProcessing = false;
         return;
     }
@@ -14089,7 +14133,21 @@ function startSpeechRecognition() {
     };
 
     recognition.onerror = (event) => {
-        setMicVisualStatus('idle', true);
+        const code = (event && event.error) ? String(event.error) : '';
+        const msgMap = {
+            'not-allowed': '🔒 麥克風權限被封鎖：請點網址列左側鎖頭／麥克風圖示 → 允許麥克風權限。',
+            'service-not-allowed': '🔒 系統阻擋了語音辨識服務，請確認瀏覽器麥克風權限已開啟。',
+            'no-speech': '🤫 沒有聽到聲音：請靠近麥克風或提高音量後再試一次。',
+            'audio-capture': '🎤 找不到麥克風裝置：請確認麥克風已接妥且未被其他程式佔用。',
+            'network': '🌐 語音辨識網路連線異常，請確認網路狀態後重試。'
+        };
+        const msg = msgMap[code] || (code ? `⚠️ 語音辨識發生錯誤（${code}），請再試一次。` : '');
+        if (msg && statusEl) {
+            statusEl.innerHTML = `<div class="oral-diag-box rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-[11px] text-red-700 leading-relaxed">${msg}</div>`;
+            setMicVisualStatus('idle', false);
+        } else {
+            setMicVisualStatus('idle', true);
+        }
         stopAndReset();
     };
 
@@ -14138,30 +14196,35 @@ function setMicVisualStatus(status, updateText = true) {
     const statusText = document.getElementById('pronounceStatus'); 
     if (!btn) return;
 
-    const baseClass = "w-20 h-20 rounded-full flex items-center justify-center transition-all duration-200 border-4 focus:outline-none ";
+    const baseClass = "w-16 h-16 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg active:scale-95 focus:outline-none ";
 
+    const __oralRing = document.getElementById('oralMicRing');
+    const __oralHint = document.getElementById('oralMicHint');
+    if (__oralRing) __oralRing.classList.toggle('is-listening', status === 'listening');
+    if (__oralHint) {
+        __oralHint.textContent = (status === 'listening')
+            ? '錄音中… 說完可再點一次或停頓 3 秒'
+            : '點一下開始錄音';
+    }
     if (status === 'listening') {
-        btn.className = baseClass + "bg-green-500 border-green-300 text-white animate-pulse";
+        btn.className = baseClass + "bg-green-500 hover:bg-green-600 text-white ring-4 ring-emerald-200";
         if (statusText && updateText) {
-            statusText.innerText = "正在聆聽... 請發音";
-            statusText.className = "min-h-[2rem] h-auto text-sm font-bold text-green-600 px-4 leading-normal";
+            statusText.innerText = "正在聆聽… 請清楚念出英文句子";
+            statusText.className = "min-h-[2.25rem] text-xs font-bold text-emerald-600 px-3 leading-normal";
         }
     } 
     else if (status === 'error') {
-        btn.className = baseClass + "bg-red-500 border-red-300 text-white";
+        btn.className = baseClass + "bg-red-500 hover:bg-red-600 text-white ring-4 ring-red-200";
         if (statusText && updateText) {
-            statusText.innerText = "無法開啟麥克風";
-            statusText.className = "min-h-[2rem] h-auto text-sm font-bold text-red-500 px-4 leading-normal";
+            statusText.innerText = "無法開啟麥克風，請檢查裝置權限";
+            statusText.className = "min-h-[2.25rem] text-xs font-bold text-red-500 px-3 leading-normal";
         }
     } 
     else {
-        // ⚪ Idle (灰色)
-        btn.className = baseClass + "bg-gray-100 border-transparent text-gray-600 hover:bg-gray-200";
-        
-        // 🔥 這裡確保：如果要求 updateText，就一定變回 "點擊麥克風開始"
+        btn.className = baseClass + "bg-gradient-to-br from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white";
         if (statusText && updateText === true) {
-            statusText.innerText = "點擊麥克風開始";
-            statusText.className = "min-h-[2rem] h-auto text-sm font-medium text-gray-600 px-4 leading-normal text-center";
+            statusText.innerText = "點擊下方麥克風，清楚念出英文句子";
+            statusText.className = "min-h-[2.25rem] text-xs font-medium text-gray-600 px-3 leading-normal text-center";
         }
     }
 }
@@ -14364,10 +14427,20 @@ function __charDiffWordHtml(userWord, correctWord) {
     return { userHtml, corrHtml };
 }
 
-function replayCurrentPronunciationTarget() {
+let __oralBestSimilarity = 0;
+
+function replayCurrentPronunciationTarget(rateOverride = 0.75) {
     if (typeof currentPronunciationCard !== 'undefined' && currentPronunciationCard && typeof speak === 'function') {
-        const rate = (typeof getPlayerSpeed === 'function') ? Math.max(0.5, getPlayerSpeed() * 0.85) : 0.85;
+        const base = (typeof getPlayerSpeed === 'function') ? getPlayerSpeed() : 1.0;
+        const rate = rateOverride === 1 ? base : Math.max(0.5, Math.min(rateOverride, base));
         speak(currentPronunciationCard.term, 'en-US', true, rate).catch(() => {});
+    }
+}
+
+function speakSingleOralWord(word) {
+    const clean = String(word || '').replace(/[?.,!;:"]/g, '').trim();
+    if (clean && typeof speak === 'function') {
+        speak(clean, 'en-US', true, 0.7).catch(() => {});
     }
 }
 
@@ -14394,6 +14467,14 @@ function processTranscript(rawTranscript, isFinalCheck = true) {
 
     const similarity = calculateSimilarity(cleanTranscript, cleanTargetStr);
     const similarityPercent = Math.round(similarity * 100);
+    if (similarityPercent > __oralBestSimilarity) {
+        __oralBestSimilarity = similarityPercent;
+        const bestBadge = document.getElementById('oralBestBadge');
+        if (bestBadge) {
+            bestBadge.textContent = `最佳 ${__oralBestSimilarity}%`;
+            bestBadge.classList.remove('hidden');
+        }
+    }
     const PASS_THRESHOLD = 0.7;
 
     if (statusEl && !isFinalCheck) {
@@ -14431,8 +14512,9 @@ function processTranscript(rawTranscript, isFinalCheck = true) {
                     <div class="text-xs leading-relaxed break-words flex flex-wrap items-center gap-1 pt-0.5">${diag.html}</div>
                     <div class="text-[11px] font-medium text-amber-700 leading-snug">${tipText}</div>
                     <div class="flex justify-center pt-1">
-                        <button type="button" onclick="replayCurrentPronunciationTarget()" class="px-3 py-1 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition shadow-sm">
-                            🔊 聽示範再試一次
+                        <span class="oral-muted text-[10px] text-gray-400 self-center mr-1">點紅／橘字可聽單字慢速發音</span>
+                        <button type="button" onclick="replayCurrentPronunciationTarget(0.7)" class="px-3 py-1 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition shadow-sm">
+                            🐢 整句慢速示範
                         </button>
                     </div>
                 </div>`;
@@ -14476,10 +14558,12 @@ function generateColoredSpeechHtml(transcript, targetText) {
             html += `<span class="diff-word-ok text-emerald-600 font-bold px-1">${__escapeDiffHtml(op.c)}</span>`;
         } else if (op.type === 'sub') {
             misread.push(`${op.c}（辨識為 ${op.u}）`);
-            html += `<span class="diff-word-wrong inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold"><span class="line-through opacity-80">${__escapeDiffHtml(op.u)}</span><span>→</span><span class="text-emerald-700">${__escapeDiffHtml(op.c)}</span></span>`;
+            const safeSpeakArg = String(op.c || '').replace(/['"\\]/g, '');
+            html += `<button type="button" onclick="event.stopPropagation(); speakSingleOralWord('${safeSpeakArg}')" title="點此單字慢速發音" class="diff-word-wrong inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold hover:scale-105 transition cursor-pointer"><span class="line-through opacity-80">${__escapeDiffHtml(op.u)}</span><span class="text-gray-400">→</span><span class="text-emerald-700">${__escapeDiffHtml(op.c)}</span><span class="opacity-70">🔊</span></button>`;
         } else if (op.type === 'missing') {
             missed.push(op.c);
-            html += `<span class="diff-word-missing inline-flex items-center px-1.5 py-0.5 rounded-md bg-amber-50 border border-dashed border-amber-400 text-amber-800 text-[11px] font-bold">漏:${__escapeDiffHtml(op.c)}</span>`;
+            const safeSpeakArg = String(op.c || '').replace(/['"\\]/g, '');
+            html += `<button type="button" onclick="event.stopPropagation(); speakSingleOralWord('${safeSpeakArg}')" title="點此單字慢速發音" class="diff-word-missing inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-50 border border-dashed border-amber-400 text-amber-800 text-[11px] font-bold hover:scale-105 transition cursor-pointer">漏:${__escapeDiffHtml(op.c)} <span class="opacity-70">🔊</span></button>`;
         } else if (op.type === 'extra') {
             html += `<span class="diff-word-extra line-through text-red-400 text-[11px] px-1">${__escapeDiffHtml(op.u)}</span>`;
         }
@@ -16076,13 +16160,11 @@ async function initAppSettings() {
         isPronunciationModeEnabled = isEnabled; 
         console.log("口說模式狀態已同步:", isPronunciationModeEnabled);
 
-        // 更新 UI
+        // 更新 UI（已改為拼寫頁標題列一鍵開關）
         const toggle = document.getElementById('pronunciationModeToggle');
-        if (toggle) {
-            toggle.checked = isEnabled; 
-            if (typeof updatePronunciationStatusDisplay === 'function') {
-                updatePronunciationStatusDisplay();
-            }
+        if (toggle) toggle.checked = isEnabled;
+        if (typeof updatePronunciationStatusDisplay === 'function') {
+            updatePronunciationStatusDisplay();
         }
 
         // =========== 2. 輸入提示設定 (新增邏輯) ===========
@@ -17712,23 +17794,36 @@ function toggleSection(sectionId) {
         }
     }
 }
-// 更新口說練習狀態指示燈 (連動 Settings 與 UI)
+// 直接在拼寫練習標題列一鍵開關口說練習（已自系統設定移除）
+async function togglePronunciationModeQuick() {
+    const next = !(isPronunciationModeEnabled === true || String(isPronunciationModeEnabled) === 'true');
+    isPronunciationModeEnabled = next;
+    window.isPronunciationModeEnabled = next;
+    try { await localforage.setItem('pronunciationMode', next); } catch {}
+    updatePronunciationStatusDisplay();
+    const oralManualBtn = document.getElementById('spellOralPracticeBtn');
+    const inp = document.getElementById('spellInput');
+    if (oralManualBtn && inp && inp.disabled) {
+        oralManualBtn.classList.toggle('hidden', !next);
+    }
+    if (typeof showToast === 'function') {
+        showToast(next ? '🎙️ 已開啟口說練習（答對自動跳出，答錯可點按鈕練習）' : '已關閉口說練習', 'info');
+    }
+}
+
+// 更新口說練習狀態指示燈（不依賴系統設定 toggle）
 function updatePronunciationStatusDisplay() {
-    // 1. 取得設定頁面裡的開關
     const toggle = document.getElementById('pronunciationModeToggle');
-    
-    // 2. 取得外部的文字標籤
     const statusText = document.getElementById('pronunciationStatusText');
-    
-    // 防呆檢查
-    if (!toggle || !statusText) return;
+    const isOn = toggle
+        ? !!toggle.checked
+        : (isPronunciationModeEnabled === true || String(isPronunciationModeEnabled) === 'true');
 
-    // 同步全域變數避免與開關狀態脫節
-    isPronunciationModeEnabled = !!toggle.checked;
-    window.isPronunciationModeEnabled = !!toggle.checked;
+    isPronunciationModeEnabled = isOn;
+    window.isPronunciationModeEnabled = isOn;
+    if (!statusText) return;
 
-    // 3. 根據開關狀態改變文字與顏色
-    if (toggle.checked) {
+    if (isOn) {
         statusText.textContent = "🎙️ 口說練習：開";
         statusText.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-emerald-700 shadow-sm whitespace-nowrap transition-colors";
     } else {
@@ -20023,13 +20118,12 @@ function __nqPickSentenceContaining(term, card, preferExamples = false) {
         ? [card.exampleSentence3, card.exampleSentence4, card.exampleSentence2, card.term, card.exampleSentence]
         : [card.term, card.exampleSentence2, card.exampleSentence3, card.exampleSentence4, card.exampleSentence];
     const cleanCands = rawCands.filter(s => s && !__nqIsShadowRepeat(s));
-    const cands = cleanCands.length > 0 ? cleanCands : rawCands;
     const re = new RegExp('\\b' + __nqEscapeReg(term) + '\\b', 'i');
-    for (const s of cands) {
+    for (const s of cleanCands) {
         if (s && re.test(s)) return String(s).trim();
     }
     const lower = term.toLowerCase();
-    for (const s of cands) {
+    for (const s of cleanCands) {
         if (s && String(s).toLowerCase().includes(lower)) return String(s).trim();
     }
     return '';
