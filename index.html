@@ -934,34 +934,56 @@
             border-color: #f87171 !important;
             color: #fef2f2 !important;
         }
-        html.dark-mode #deckPhaseNqLine.nq-line-pass {
-            background-color: rgba(6, 78, 59, 0.55) !important;
-            border-color: #10b981 !important;
-            color: #d1fae5 !important;
-        }
-        #deckPhaseNqLine.nq-line-pending {
+        /* 內外一致的名詞快刷／挖空狀態膠囊 */
+        .nq-unified-pill.nq-state-pending {
             background-color: #dc2626 !important;
             border-color: #b91c1c !important;
             color: #ffffff !important;
         }
-        #deckPhaseNqLine.nq-line-pending:hover {
+        button.nq-unified-pill.nq-state-pending:hover {
             background-color: #b91c1c !important;
         }
-        html.dark-mode #deckPhaseNqLine.nq-line-pending {
+        html.dark-mode .nq-unified-pill.nq-state-pending {
             background-color: #dc2626 !important;
             border-color: #f87171 !important;
             color: #ffffff !important;
         }
-        html.dark-mode #deckPhaseNqLine.nq-line-pending:hover {
+        html.dark-mode button.nq-unified-pill.nq-state-pending:hover {
             background-color: #ef4444 !important;
         }
-        html.dark-mode #deckPhaseNqLine.nq-line-info {
-            background-color: rgba(30, 58, 138, 0.45) !important;
-            border-color: #60a5fa !important;
-            color: #dbeafe !important;
+        .nq-unified-pill.nq-state-pass {
+            background-color: #059669 !important;
+            border-color: #047857 !important;
+            color: #ffffff !important;
         }
-        html.dark-mode #deckPhaseNqLine.nq-line-skip {
-            background-color: rgba(30, 41, 59, 0.7) !important;
+        button.nq-unified-pill.nq-state-pass:hover {
+            background-color: #047857 !important;
+        }
+        html.dark-mode .nq-unified-pill.nq-state-pass {
+            background-color: #059669 !important;
+            border-color: #34d399 !important;
+            color: #ffffff !important;
+        }
+        .nq-unified-pill.nq-state-info {
+            background-color: #2563eb !important;
+            border-color: #1d4ed8 !important;
+            color: #ffffff !important;
+        }
+        button.nq-unified-pill.nq-state-info:hover {
+            background-color: #1d4ed8 !important;
+        }
+        html.dark-mode .nq-unified-pill.nq-state-info {
+            background-color: #2563eb !important;
+            border-color: #60a5fa !important;
+            color: #ffffff !important;
+        }
+        .nq-unified-pill.nq-state-skip {
+            background-color: #e5e7eb !important;
+            border-color: #cbd5e1 !important;
+            color: #4b5563 !important;
+        }
+        html.dark-mode .nq-unified-pill.nq-state-skip {
+            background-color: #334155 !important;
             border-color: #64748b !important;
             color: #cbd5e1 !important;
         }
@@ -8068,25 +8090,11 @@ function updateCurrentDeckDisplay() {
     // 直接呼叫 getPhaseStatusDetails，讓它統一處理所有狀態（包含錯誤模式完成）
     const status = getPhaseStatusDetails(deck, cardCount);
     
-    // 4. 更新內容（將「名詞快刷／挖空」狀態與入口直接整合進階段狀態框）
+    // 4. 更新內容（與首頁課程卡使用完全相同的排版與顏色）
     const nqInfo = (typeof getDeckNounQuizState === 'function') ? getDeckNounQuizState(deck) : { state: 'hidden' };
-    let nqLineHTML = '';
-    if (nqInfo.state !== 'hidden') {
-        let lineCls = 'nq-line-info bg-blue-50/90 border-blue-200 text-blue-700 hover:bg-blue-100';
-        let labelTxt = '📝 名詞快刷／挖空（點此去練習）';
-        if (nqInfo.state === 'pass') {
-            lineCls = 'nq-line-pass bg-emerald-50/90 border-emerald-300 text-emerald-700 hover:bg-emerald-100';
-            labelTxt = '📝 名詞快刷／挖空（點此再刷）';
-        } else if (nqInfo.state === 'pending') {
-            lineCls = 'nq-line-pending bg-red-600 border-red-700 text-white hover:bg-red-700';
-            labelTxt = '📝 名詞快刷／挖空（點此去練習）';
-        } else if (nqInfo.state === 'skip') {
-            lineCls = 'nq-line-skip bg-gray-100/90 border-gray-300 text-gray-600';
-            labelTxt = '📝 名詞快刷／挖空';
-        }
-        const clickAttr = nqInfo.state === 'skip' ? '' : 'onclick="event.stopPropagation(); openNounQuizDirectFromDeck()"';
-        nqLineHTML = `<div class="mt-2 flex justify-start"><button type="button" id="deckPhaseNqLine" ${clickAttr} class="inline-flex flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-full border px-3 py-1 text-xs font-bold transition active:scale-[0.99] shadow-sm ${lineCls}"><span>${labelTxt}</span><span class="h-3 w-px bg-current opacity-25 hidden sm:inline-block"></span><span class="font-mono whitespace-nowrap">${nqInfo.text}</span></button></div>`;
-    }
+    const nqLineHTML = (typeof buildUnifiedNounQuizPillHTML === 'function')
+        ? buildUnifiedNounQuizPillHTML(nqInfo, true)
+        : '';
     displayElement.innerHTML = status.label + nqLineHTML;
 
     // 5. 更新樣式
@@ -8295,11 +8303,10 @@ function renderDeckList() {
                     const nqInfo = (typeof getDeckNounQuizState === 'function') ? getDeckNounQuizState(deck) : { state: 'hidden' };
                     const hasNq = nqInfo.state !== 'hidden';
                     if (!phaseStatusLabel && !hasNq) return '';
-                    const nqColorCls = nqInfo.state === 'pass'
-                        ? 'text-emerald-700 dark-nq-inline-pass'
-                        : (nqInfo.state === 'pending' ? 'text-red-600 dark-nq-inline-pending' : (nqInfo.state === 'skip' ? 'text-gray-500 dark-nq-inline-skip' : 'text-blue-700 dark-nq-inline-info'));
-                    const nqLine = hasNq ? `<div class="mt-0.5 text-[11px] font-bold ${nqColorCls} whitespace-nowrap">${nqInfo.text}</div>` : '';
-                    const radiusCls = (phaseStatusLabel && hasNq) ? 'rounded-xl px-2.5 py-1' : 'rounded-full px-2 py-0.5';
+                    const nqLine = (typeof buildUnifiedNounQuizPillHTML === 'function')
+                        ? buildUnifiedNounQuizPillHTML(nqInfo, false)
+                        : '';
+                    const radiusCls = (phaseStatusLabel && hasNq) ? 'rounded-2xl px-3 py-1.5' : 'rounded-full px-2.5 py-0.5';
                     return `<div class="text-xs font-semibold ${radiusCls} border ${statusBadgeClass}">${phaseStatusLabel || ''}${nqLine}</div>`;
                 })()}
                 ${deck.trainingMode === 'intensive' ? `
@@ -19884,6 +19891,24 @@ function getDeckNounQuizState(deck) {
     if (req) return { state: 'pending', count: extracted.items.length, score: lastThisPhase, text: lastThisPhase !== null ? `⏳ 快刷 ${lastThisPhase}% / 80%` : '⏳ 快刷未達標' };
     const showScore = best !== null ? best : last;
     return { state: 'info', count: extracted.items.length, score: showScore, text: `📝 快刷最佳 ${showScore}%` };
+}
+
+function buildUnifiedNounQuizPillHTML(nqInfo, interactive = false) {
+    if (!nqInfo || nqInfo.state === 'hidden') return '';
+    const state = nqInfo.state;
+    const stateCls = state === 'pass'
+        ? 'nq-state-pass'
+        : (state === 'pending' ? 'nq-state-pending' : (state === 'skip' ? 'nq-state-skip' : 'nq-state-info'));
+    const labelTxt = state === 'pass'
+        ? '📝 名詞快刷／挖空（點此再刷）'
+        : (state === 'skip' ? '📝 名詞快刷／挖空' : '📝 名詞快刷／挖空（點此去練習）');
+    const inner = `<span>${labelTxt}</span><span class="h-3 w-px bg-current opacity-35 hidden sm:inline-block"></span><span class="font-mono whitespace-nowrap">${nqInfo.text}</span>`;
+    const baseCls = `nq-unified-pill ${stateCls} inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold shadow-sm transition`;
+    if (interactive) {
+        const clickAttr = state === 'skip' ? '' : 'onclick="event.stopPropagation(); openNounQuizDirectFromDeck()"';
+        return `<div class="mt-1.5 flex justify-start"><button type="button" id="deckPhaseNqLine" ${clickAttr} class="${baseCls} active:scale-[0.99]">${inner}</button></div>`;
+    }
+    return `<div class="mt-1.5 flex justify-start"><span class="${baseCls}">${inner}</span></div>`;
 }
 
 function getDeckNounQuizBadgeHTML(deck) {
