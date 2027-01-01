@@ -12462,7 +12462,7 @@ async function handleSpellSubmit() {
     if (typeof spellingAudioDelayTimer !== 'undefined' && spellingAudioDelayTimer) clearTimeout(spellingAudioDelayTimer);
 
     const oralManualBtn = document.getElementById('spellOralPracticeBtn');
-    if (oralManualBtn) oralManualBtn.classList.toggle('hidden', !isOralOn);
+    if (oralManualBtn) oralManualBtn.classList.remove('hidden');
 
     if (isAnswerCorrect && isOralOn) {
         pronunciationModalTimer = setTimeout(() => {
@@ -17888,7 +17888,7 @@ async function togglePronunciationModeQuick() {
     const oralManualBtn = document.getElementById('spellOralPracticeBtn');
     const inp = document.getElementById('spellInput');
     if (oralManualBtn && inp && inp.disabled) {
-        oralManualBtn.classList.toggle('hidden', !next);
+        oralManualBtn.classList.remove('hidden');
     }
     if (typeof showToast === 'function') {
         showToast(next ? '🎙️ 已開啟口說練習（答對自動跳出，答錯可點按鈕練習）' : '已關閉口說練習', 'info');
