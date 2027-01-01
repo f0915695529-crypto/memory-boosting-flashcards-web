@@ -2592,7 +2592,7 @@
 
             <div class="mt-2.5 px-1 flex items-center justify-between text-[11px] text-gray-400">
                 <span>Memory-Boosting Flashcards</span>
-                <span class="font-mono">v1.01</span>
+                <span class="font-mono">v1.02</span>
             </div>
         </div>
     </div>
@@ -8308,19 +8308,14 @@ function updateCurrentDeckDisplay() {
     // 直接呼叫 getPhaseStatusDetails，讓它統一處理所有狀態（包含錯誤模式完成）
     const status = getPhaseStatusDetails(deck, cardCount);
     
-    // 4. 更新內容（與首頁課程卡使用完全相同的排版與顏色；未加入練習時只顯示「未開始」）
-    const phaseStarted = (typeof isDeckPhaseStarted === 'function') ? isDeckPhaseStarted(deck) : (Number(deck.learningPhase || 0) > 0);
-    const nqInfo = (phaseStarted && typeof getDeckNounQuizState === 'function') ? getDeckNounQuizState(deck) : { state: 'hidden' };
-    const nqLineHTML = (phaseStarted && typeof buildUnifiedNounQuizPillHTML === 'function')
-        ? buildUnifiedNounQuizPillHTML(nqInfo, true)
+    // 4. 更新內容（與首頁課程卡使用完全相同的三顆狀態膠囊排版與顏色；未加入練習時只顯示「未開始」）
+    const pillsHTML = (typeof buildPhaseStatusPillsHTML === 'function')
+        ? buildPhaseStatusPillsHTML(deck, true)
         : '';
-    const listenLineHTML = (phaseStarted && typeof buildPhaseListenProgressHTML === 'function')
-        ? buildPhaseListenProgressHTML(deck, true)
-        : '';
-    displayElement.innerHTML = status.label + nqLineHTML + listenLineHTML;
+    displayElement.innerHTML = status.label + pillsHTML;
 
     // 5. 更新樣式
-    const radiusClass = (nqLineHTML || listenLineHTML) ? 'rounded-2xl py-2.5 px-3.5 block w-full' : 'rounded-full py-1 px-3 inline-block';
+    const radiusClass = pillsHTML ? 'rounded-2xl py-2.5 px-3.5 block w-full' : 'rounded-full py-1 px-3 inline-block';
     const baseClasses = `text-sm sm:text-base font-semibold ${radiusClass} border transition duration-200`;
     displayElement.className = `${baseClasses} ${status.colorClass}`;
 
@@ -8522,19 +8517,12 @@ function renderDeckList() {
             
             <div class="mt-1 flex flex-wrap items-center gap-1.5">
                 ${(() => {
-                    const phaseStarted = (typeof isDeckPhaseStarted === 'function') ? isDeckPhaseStarted(deck) : (Number(deck.learningPhase || 0) > 0);
-                    const nqInfo = (phaseStarted && typeof getDeckNounQuizState === 'function') ? getDeckNounQuizState(deck) : { state: 'hidden' };
-                    const hasNq = nqInfo.state !== 'hidden';
-                    if (!phaseStatusLabel && !hasNq) return '';
-                    const nqLine = (phaseStarted && typeof buildUnifiedNounQuizPillHTML === 'function')
-                        ? buildUnifiedNounQuizPillHTML(nqInfo, false)
+                    const pillsHTML = (typeof buildPhaseStatusPillsHTML === 'function')
+                        ? buildPhaseStatusPillsHTML(deck, false)
                         : '';
-                    const listenLine = (phaseStarted && typeof buildPhaseListenProgressHTML === 'function')
-                        ? buildPhaseListenProgressHTML(deck, false)
-                        : '';
-                    const hasExtra = !!(nqLine || listenLine);
-                    const radiusCls = (phaseStatusLabel && hasExtra) ? 'rounded-2xl px-3 py-1.5' : 'rounded-full px-2.5 py-0.5';
-                    return `<div class="text-xs font-semibold ${radiusCls} border ${statusBadgeClass}">${phaseStatusLabel || ''}${nqLine}${listenLine}</div>`;
+                    if (!phaseStatusLabel && !pillsHTML) return '';
+                    const radiusCls = (phaseStatusLabel && pillsHTML) ? 'rounded-2xl px-3.5 py-2.5 w-full' : 'rounded-full px-2.5 py-0.5';
+                    return `<div class="text-xs font-semibold ${radiusCls} border ${statusBadgeClass}">${phaseStatusLabel || ''}${pillsHTML}</div>`;
                 })()}
                 ${deck.trainingMode === 'intensive' ? `
                     <span class="deck-intensive-badge text-[11px] font-bold px-2 py-0.5 rounded-full border border-amber-300 bg-amber-50 text-amber-700 whitespace-nowrap">加強訓練</span>
@@ -20582,43 +20570,74 @@ function isDeckPhaseStarted(deck) {
     return activePhase > 0;
 }
 
-function buildPhaseListenProgressHTML(deck, isInner = true) {
-    if (!deck || !isDeckPhaseStarted(deck) || typeof getDeckListenSummary !== 'function') return '';
+function renderUnifiedPhasePill(state, text, idAttr = '') {
+    const stateCls = state === 'pass'
+        ? 'nq-state-pass'
+        : (state === 'pending' ? 'nq-state-pending' : (state === 'skip' ? 'nq-state-skip' : 'nq-state-info'));
+    return `<span ${idAttr} class="nq-unified-pill ${stateCls} inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold shadow-sm whitespace-nowrap">${text}</span>`;
+}
+
+function getDeckListenPillState(deck) {
+    if (!deck || !isDeckPhaseStarted(deck) || typeof getDeckListenSummary !== 'function') return { state: 'hidden' };
     const summary = getDeckListenSummary(deck);
-    if (!summary || summary.totalCount <= 0) return '';
-    const reqSec = (typeof getRequiredListenSeconds === 'function') ? getRequiredListenSeconds(deck) : REQUIRED_PHASE_LISTEN_SECONDS;
-    const reqMin = Math.round(reqSec / 60);
-    const pct = Math.round((summary.doneCount / summary.totalCount) * 100);
-    const allDone = summary.allDone && summary.totalCount > 0;
-    const labelTxt = allDone ? `✅ 聽力練習完成（${reqMin} 分鐘）` : `🎧 每張卡聽力練習 ${reqMin} 分鐘`;
-    const countTxt = `${summary.doneCount} / ${summary.totalCount} 張已聽滿`;
-    const barCls = allDone ? 'bg-emerald-500' : 'bg-purple-600';
-    const textCls = allDone ? 'text-emerald-700' : 'text-purple-700';
-    const idPrefix = isInner ? 'id="phaseListenWrap"' : '';
-    const lblId = isInner ? 'id="phaseListenLabel"' : '';
-    const cntId = isInner ? 'id="phaseListenText"' : '';
-    const barId = isInner ? 'id="phaseListenBar"' : '';
-    const mtCls = isInner ? 'phase-listen-wrap mt-2 pt-2 border-t' : 'phase-listen-wrap mt-1.5 pt-1.5 border-t';
-    return `<div ${idPrefix} class="${mtCls} space-y-1 text-[11px] font-bold">
-        <div class="flex items-center justify-between gap-2">
-            <span ${lblId} class="phase-listen-label ${textCls} whitespace-nowrap">${labelTxt}</span>
-            <span ${cntId} class="phase-listen-text font-mono ${textCls} whitespace-nowrap">${countTxt}</span>
-        </div>
-        <div class="phase-listen-track w-full h-1.5 bg-purple-200/75 rounded-full overflow-hidden">
-            <div ${barId} class="h-full ${barCls} rounded-full transition-all duration-300" style="width: ${pct}%;"></div>
-        </div>
-    </div>`;
+    if (!summary || summary.totalCount <= 0) return { state: 'hidden' };
+    if (summary.allDone) return { state: 'pass', text: '✅ 聽力已達標' };
+    return { state: 'pending', text: '🎧 聽力未達標' };
+}
+
+function getDeckSpellingPillState(deck) {
+    if (!deck || !isDeckPhaseStarted(deck)) return { state: 'hidden' };
+    const isErrorGe5Mode = deck.isPracticeFilterLe5 === true;
+    const activePhase = isErrorGe5Mode ? Number(deck.errorLearningPhase || 0) : Number(deck.learningPhase || 0);
+    if (activePhase >= 9) return { state: 'pass', text: '✅ 拼寫已達標' };
+    const requiredCount = (typeof getRequiredCorrectCount === 'function') ? getRequiredCorrectCount(deck) : 3;
+    let cardsNotReady = 0;
+    if (isErrorGe5Mode) {
+        const allDeckCards = (typeof allCards !== 'undefined') ? (allCards[deck.id] || []) : [];
+        const MIN_ERROR_THRESHOLD = 5;
+        const gain = (typeof ERROR_GAIN !== 'undefined') ? ERROR_GAIN : 1;
+        cardsNotReady = allDeckCards.filter(c => {
+            const cumulativeErrors = (c.totalErrorCount || 0) + (c.errorCount || 0);
+            const isErrorCard = cumulativeErrors >= MIN_ERROR_THRESHOLD;
+            const netCorrect = (c.correctCount || 0) - ((c.errorCount || 0) * gain);
+            const threshold = c.completionThreshold || requiredCount;
+            return isErrorCard && netCorrect < threshold;
+        }).length;
+    } else if (typeof getUnfinishedCardCount === 'function') {
+        cardsNotReady = getUnfinishedCardCount(deck.id, activePhase, requiredCount).count;
+    }
+    return cardsNotReady === 0
+        ? { state: 'pass', text: '✅ 拼寫已達標' }
+        : { state: 'pending', text: '拼寫未達標' };
+}
+
+function buildPhaseStatusPillsHTML(deck, isInner = false) {
+    if (!deck || !isDeckPhaseStarted(deck)) return '';
+    const pills = [];
+    const listenInfo = getDeckListenPillState(deck);
+    if (listenInfo.state !== 'hidden') {
+        pills.push(renderUnifiedPhasePill(listenInfo.state, listenInfo.text, isInner ? 'id="phaseListenPill"' : ''));
+    }
+    const nqInfo = (typeof getDeckNounQuizState === 'function') ? getDeckNounQuizState(deck) : { state: 'hidden' };
+    if (nqInfo.state !== 'hidden') {
+        pills.push(renderUnifiedPhasePill(nqInfo.state, nqInfo.text, isInner ? 'id="deckPhaseNqLine"' : ''));
+    }
+    const spellInfo = getDeckSpellingPillState(deck);
+    if (spellInfo.state !== 'hidden') {
+        pills.push(renderUnifiedPhasePill(spellInfo.state, spellInfo.text, isInner ? 'id="phaseSpellPill"' : ''));
+    }
+    if (pills.length === 0) return '';
+    return `<div class="mt-2 flex flex-col items-start gap-1.5">${pills.join('')}</div>`;
+}
+
+function buildPhaseListenProgressHTML(deck, isInner = true) {
+    // 已整合進 buildPhaseStatusPillsHTML() 的統一三顆狀態膠囊
+    return '';
 }
 
 function buildUnifiedNounQuizPillHTML(nqInfo, interactive = false) {
     if (!nqInfo || nqInfo.state === 'hidden') return '';
-    const state = nqInfo.state;
-    const stateCls = state === 'pass'
-        ? 'nq-state-pass'
-        : (state === 'pending' ? 'nq-state-pending' : (state === 'skip' ? 'nq-state-skip' : 'nq-state-info'));
-    const baseCls = `nq-unified-pill ${stateCls} inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold shadow-sm whitespace-nowrap`;
-    const idAttr = interactive ? 'id="deckPhaseNqLine"' : '';
-    return `<div class="mt-1.5 flex justify-start"><span ${idAttr} class="${baseCls}">${nqInfo.text}</span></div>`;
+    return `<div class="mt-1.5 flex justify-start">${renderUnifiedPhasePill(nqInfo.state, nqInfo.text, interactive ? 'id="deckPhaseNqLine"' : '')}</div>`;
 }
 
 function getDeckNounQuizBadgeHTML(deck) {
