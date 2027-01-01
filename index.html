@@ -14153,10 +14153,13 @@ function startSpeechRecognition() {
     setMicVisualStatus('listening');
 
     // ============================================
-    // 📱 A. Cordova 手機版（含動態權限檢查與明確錯誤提示）
+    // 📱 A. Cordova 手機版（含服務檢查、權限檢查、即時狀態與完整除錯）
     // ============================================
     if (window.plugins && window.plugins.speechRecognition) {
         const sr = window.plugins.speechRecognition;
+        const setStep = (txt) => {
+            if (statusEl) statusEl.innerHTML = `<div class="text-xs font-bold text-indigo-600 py-1">${txt}</div>`;
+        };
         const showCordovaErr = (msg) => {
             clearTimeout(globalTimeout);
             isMicProcessing = false;
@@ -14165,53 +14168,91 @@ function startSpeechRecognition() {
             }
             setMicVisualStatus('idle', false);
         };
-        const runListen = () => {
-            sr.startListening(
-                (result) => {
-                    clearTimeout(globalTimeout);
-                    let text = (result && result.length > 0) ? result[0] : "";
-                    if (text) {
-                        hasResultReceived = true;
-                        lastTranscript = text;
-                        processTranscript(text);
-                        setMicVisualStatus('idle', false);
-                    } else {
-                        showCordovaErr('🤫 沒有聽到聲音：請靠近麥克風或提高音量後再試一次。');
-                        return;
-                    }
-                    isMicProcessing = false;
-                },
-                (err) => {
-                    const e = String(err || '');
-                    if (/permission|denied/i.test(e)) {
-                        showCordovaErr('🔒 尚未允許麥克風權限：請到 Android 設定 → 應用程式 → Memory-Boosting Flashcards → 權限 → 允許「麥克風」。');
-                    } else if (/no match|no speech|timeout/i.test(e)) {
-                        showCordovaErr('🤫 沒有辨識到語音：請再試一次並清楚念出英文。');
-                    } else if (/network/i.test(e)) {
-                        showCordovaErr('🌐 語音辨識需要網路連線，請確認 Wi-Fi／行動數據後重試。');
-                    } else {
-                        showCordovaErr(`⚠️ 無法啟動語音辨識${e ? '（' + __escapeDiffHtml(e) + '）' : ''}。請確認已安裝「Google 語音辨識及合成」並允許麥克風權限。`);
-                    }
-                },
-                { language: "en-US", matches: 1, showPopup: true }
-            );
+        const runListen = (usePopup = true) => {
+            try {
+                setStep(usePopup ? '🎙️ 正在開啟系統語音辨識…' : '🎙️ 正在背景聆聽… 請念出英文');
+                sr.startListening(
+                    (result) => {
+                        clearTimeout(globalTimeout);
+                        let text = (result && result.length > 0) ? result[0] : "";
+                        if (text) {
+                            hasResultReceived = true;
+                            lastTranscript = text;
+                            processTranscript(text);
+                            setMicVisualStatus('idle', false);
+                        } else {
+                            showCordovaErr('🤫 沒有聽到聲音：請靠近麥克風或提高音量後再試一次。');
+                            return;
+                        }
+                        isMicProcessing = false;
+                    },
+                    (err) => {
+                        const e = String(err || '');
+                        if (e === '0') {
+                            showCordovaErr('已取消或未完成錄音，點一下麥克風即可重試。');
+                        } else if (/permission|denied/i.test(e)) {
+                            showCordovaErr('🔒 尚未允許麥克風權限：請到 Android 設定 → 應用程式 → Memory-Boosting Flashcards → 權限 → 允許「麥克風」。');
+                        } else if (/no match|no speech|timeout/i.test(e)) {
+                            showCordovaErr('🤫 沒有辨識到語音：請再試一次並清楚念出英文。');
+                        } else if (/network/i.test(e)) {
+                            showCordovaErr('🌐 語音辨識需要網路連線，請確認 Wi-Fi／行動數據後重試。');
+                        } else if (/not available|activity/i.test(e)) {
+                            if (usePopup) {
+                                runListen(false);
+                                return;
+                            }
+                            showCordovaErr('⚠️ 系統找不到語音辨識服務：請到 Google Play 安裝／啟用「Google 語音辨識及合成」並設為預設語音輸入。');
+                        } else {
+                            showCordovaErr(`⚠️ 無法啟動語音辨識${e ? '（' + __escapeDiffHtml(e) + '）' : ''}。請確認已啟用「Google 語音辨識及合成」並允許麥克風權限。`);
+                        }
+                    },
+                    { language: "en-US", matches: 1, prompt: "請清楚念出英文句子", showPopup: usePopup }
+                );
+            } catch (ex) {
+                showCordovaErr(`⚠️ 啟動語音辨識發生例外：${__escapeDiffHtml(ex && ex.message ? ex.message : ex)}`);
+            }
         };
-        if (typeof sr.hasPermission === 'function' && typeof sr.requestPermission === 'function') {
-            sr.hasPermission(
-                (hasPerm) => {
-                    if (hasPerm) {
-                        runListen();
-                    } else {
-                        sr.requestPermission(
-                            () => runListen(),
-                            () => showCordovaErr('🔒 您拒絕了麥克風權限，請到 Android 設定 → 應用程式權限開啟「麥克風」。')
-                        );
-                    }
-                },
-                () => runListen()
-            );
-        } else {
-            runListen();
+        const checkPermAndRun = () => {
+            setStep('🔐 正在檢查麥克風權限…');
+            try {
+                if (typeof sr.hasPermission === 'function' && typeof sr.requestPermission === 'function') {
+                    sr.hasPermission(
+                        (hasPerm) => {
+                            if (hasPerm) {
+                                runListen(true);
+                            } else {
+                                sr.requestPermission(
+                                    () => runListen(true),
+                                    () => showCordovaErr('🔒 您拒絕了麥克風權限，請到 Android 設定 → 應用程式權限開啟「麥克風」。')
+                                );
+                            }
+                        },
+                        () => runListen(true)
+                    );
+                } else {
+                    runListen(true);
+                }
+            } catch (ex) {
+                showCordovaErr(`⚠️ 檢查權限失敗：${__escapeDiffHtml(ex && ex.message ? ex.message : ex)}`);
+            }
+        };
+        try {
+            if (typeof sr.isRecognitionAvailable === 'function') {
+                sr.isRecognitionAvailable(
+                    (avail) => {
+                        if (!avail) {
+                            showCordovaErr('⚠️ 這台裝置目前沒有可用的語音辨識服務：請到 Google Play 安裝／更新「Google 語音辨識及合成」與 Google App。');
+                        } else {
+                            checkPermAndRun();
+                        }
+                    },
+                    () => checkPermAndRun()
+                );
+            } else {
+                checkPermAndRun();
+            }
+        } catch (ex) {
+            checkPermAndRun();
         }
         return;
     }
@@ -14381,8 +14422,16 @@ function toggleSpeechRecognition() {
     const isListening = btn && btn.classList.contains('bg-green-500');
 
     if (isListening) {
-        if (typeof recognition !== 'undefined' && recognition) recognition.stop();
-        setMicVisualStatus('idle'); 
+        try {
+            if (window.plugins && window.plugins.speechRecognition && typeof window.plugins.speechRecognition.stopListening === 'function') {
+                window.plugins.speechRecognition.stopListening(() => {}, () => {});
+            }
+        } catch {}
+        try {
+            if (typeof recognition !== 'undefined' && recognition) recognition.stop();
+        } catch {}
+        isMicProcessing = false;
+        setMicVisualStatus('idle');
     } else {
         startSpeechRecognition();
     }
