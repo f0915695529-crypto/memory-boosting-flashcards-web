@@ -1102,6 +1102,7 @@
             background-color: #1e293b !important;
             border-color: #475569 !important;
             color: #f1f5f9 !important;
+            color-scheme: dark;
         }
         html.dark-mode .phase-modal-footer {
             background-color: #0f172a !important;
@@ -5717,7 +5718,7 @@ function openPhaseModal(deckId) {
         
         // 確保「取消/重置」按鈕顯示 (完成一輪後明確顯示「重置學習進度」)
         cancelBtn.classList.remove('hidden');
-        cancelBtn.textContent = (activePhase >= 9) ? '重置學習進度' : '取消階段行學習';
+        cancelBtn.textContent = (activePhase >= 9) ? '重置學習進度' : '取消階段學習';
 
         // 雖然按鈕隱藏了，但為了使用者體驗，如果有排程訊息，我們還是顯示文字提示 (在 waitingMessageDiv)
         if (activePhase < 9 && isWaitingForNextPhase) {
@@ -5949,12 +5950,12 @@ async function handlePhaseButtonAction(deckId = currentManagingDeckId) {
     // 2. 處理階段推進
     try {
         if (currentPhase === 0) {
-            // P0 -> P1 立即推進 (開始階段行學習)
+            // P0 -> P1 立即推進 (開始階段學習)
             
             // 💡 修正 BUG：移除這裡的 nextPhase = 1; (因為 handlePhaseAdvance 會自行處理)
             // 或者如果您需要使用它，請加上 let: let nextPhase = 1;
             
-            if (!await showAppConfirm(`確定要為課程「${deck.title}」開始階段行學習嗎？這將從第一階段開始計算。\n\n【注意】此操作將重設所有卡片的練習次數（淨次數）和自定義完成門檻！`)) return;
+            if (!await showAppConfirm(`確定要為課程「${deck.title}」開始階段學習嗎？這將從第一階段開始計算。\n\n【注意】此操作將重設所有卡片的練習次數（淨次數）和自定義完成門檻！`)) return;
 
             // 🎯 呼叫核心推進函數 (傳入 true)
             await handlePhaseAdvance(true); 
@@ -6117,7 +6118,7 @@ async function updatePhaseCompletion(deckId) {
 }
 
 
-// 💡 函數：取消階段行學習
+// 💡 函數：取消階段學習
 /*
 async function cancelPhaseLearning(deckId = currentManagingDeckId) {
 
@@ -6130,7 +6131,7 @@ async function cancelPhaseLearning(deckId = currentManagingDeckId) {
         return;
     }
     
-    if (!confirm(`確定要取消課程「${deck.title}」的階段行學習嗎？這將會清除所有階段記錄。`)) return;
+    if (!confirm(`確定要取消課程「${deck.title}」的階段學習嗎？這將會清除所有階段記錄。`)) return;
 
     deck.learningPhase = 0; // 重設
     deck.phaseCompletionDates = {
@@ -6143,8 +6144,8 @@ async function cancelPhaseLearning(deckId = currentManagingDeckId) {
     closePhaseModal();
 }
 */
-// 💡 函數：取消階段行學習
-// 💡 函數：取消階段行學習
+// 💡 函數：取消階段學習
+// 💡 函數：取消階段學習
 async function cancelPhaseLearning(deckId = currentManagingDeckId) {
     if (!deckId) return;
     const deck = decks.find(d => d.id === deckId);
