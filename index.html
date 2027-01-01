@@ -1081,18 +1081,26 @@
             color: #fef2f2 !important;
         }
         /* 內外一致的名詞快刷／挖空狀態膠囊 */
+        .phase-chips-row {
+            border-top-color: rgba(15, 23, 42, 0.08) !important;
+        }
+        html.dark-mode .phase-chips-row {
+            border-top-color: rgba(255, 255, 255, 0.12) !important;
+        }
         .nq-unified-pill.nq-state-pending {
-            background-color: #dc2626 !important;
-            border-color: #b91c1c !important;
-            color: #ffffff !important;
+            background-color: #ffffff !important;
+            border-color: #fca5a5 !important;
+            color: #b91c1c !important;
+            box-shadow: 0 1px 2px rgba(185, 28, 28, 0.08) !important;
         }
         button.nq-unified-pill.nq-state-pending:hover {
-            background-color: #b91c1c !important;
+            background-color: #fef2f2 !important;
         }
         html.dark-mode .nq-unified-pill.nq-state-pending {
-            background-color: #dc2626 !important;
-            border-color: #f87171 !important;
-            color: #ffffff !important;
+            background-color: rgba(69, 10, 10, 0.55) !important;
+            border-color: rgba(248, 113, 113, 0.55) !important;
+            color: #fecaca !important;
+            box-shadow: none !important;
         }
         html.dark-mode button.nq-unified-pill.nq-state-pending:hover {
             background-color: #ef4444 !important;
@@ -2592,7 +2600,7 @@
 
             <div class="mt-2.5 px-1 flex items-center justify-between text-[11px] text-gray-400">
                 <span>Memory-Boosting Flashcards</span>
-                <span class="font-mono">v1.02</span>
+                <span class="font-mono">v1.03</span>
             </div>
         </div>
     </div>
@@ -20574,7 +20582,7 @@ function renderUnifiedPhasePill(state, text, idAttr = '') {
     const stateCls = state === 'pass'
         ? 'nq-state-pass'
         : (state === 'pending' ? 'nq-state-pending' : (state === 'skip' ? 'nq-state-skip' : 'nq-state-info'));
-    return `<span ${idAttr} class="nq-unified-pill ${stateCls} inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold shadow-sm whitespace-nowrap">${text}</span>`;
+    return `<span ${idAttr} class="nq-unified-pill ${stateCls} inline-flex items-center justify-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold whitespace-nowrap leading-none">${text}</span>`;
 }
 
 function getDeckListenPillState(deck) {
@@ -20608,7 +20616,7 @@ function getDeckSpellingPillState(deck) {
     }
     return cardsNotReady === 0
         ? { state: 'pass', text: '✅ 拼寫已達標' }
-        : { state: 'pending', text: '拼寫未達標' };
+        : { state: 'pending', text: '✍️ 拼寫未達標' };
 }
 
 function buildPhaseStatusPillsHTML(deck, isInner = false) {
@@ -20627,7 +20635,7 @@ function buildPhaseStatusPillsHTML(deck, isInner = false) {
         pills.push(renderUnifiedPhasePill(spellInfo.state, spellInfo.text, isInner ? 'id="phaseSpellPill"' : ''));
     }
     if (pills.length === 0) return '';
-    return `<div class="mt-2 flex flex-col items-start gap-1.5">${pills.join('')}</div>`;
+    return `<div class="phase-chips-row mt-2.5 pt-2 border-t flex flex-wrap items-center gap-1.5">${pills.join('')}</div>`;
 }
 
 function buildPhaseListenProgressHTML(deck, isInner = true) {
