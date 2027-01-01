@@ -2628,7 +2628,7 @@
 
             <div class="mt-2.5 px-1 flex items-center justify-between text-[11px] text-gray-400">
                 <span>Memory-Boosting Flashcards</span>
-                <span class="font-mono">v1.04</span>
+                <span class="font-mono">v1.05</span>
             </div>
         </div>
     </div>
@@ -20821,11 +20821,15 @@ const __nqState = {
     mode: 'cloze', // 'cloze' | 'match'
     tier: 1,
     tierLabel: '',
-    deckId: null
+    deckId: null,
+    isFullDeck: true
 };
 
 function openNounQuizFromStudyModal() {
-    const scoped = (typeof getFilteredStudyCards === 'function') ? getFilteredStudyCards() : (typeof cards !== 'undefined' ? cards : []);
+    const fullDeckCards = (typeof getDeckAllCardsSafe === 'function' && typeof currentDeckId !== 'undefined' && currentDeckId)
+        ? getDeckAllCardsSafe(currentDeckId)
+        : (typeof cards !== 'undefined' ? cards : []);
+    const scoped = (typeof getFilteredStudyCards === 'function') ? getFilteredStudyCards() : fullDeckCards;
     const res = extractDeckNounQuizItems(scoped);
     if (res.items.length < 2) {
         if (typeof showAppAlert === 'function') showAppAlert('這個範圍可建立的名詞題目不足 2 題，請多選幾張卡片或改選「全部」。', { variant: 'warning', title: '無法開始快刷' });
@@ -20833,17 +20837,23 @@ function openNounQuizFromStudyModal() {
     }
     if (typeof closeStudyModeModal === 'function') closeStudyModeModal();
 
+    const isFull = fullDeckCards.length > 0 && scoped.length >= fullDeckCards.length;
     __nqState.allPool = res.items;
     __nqState.tier = res.tier;
     __nqState.tierLabel = res.tierLabel;
     __nqState.deckId = (typeof currentDeckId !== 'undefined') ? currentDeckId : null;
+    __nqState.isFullDeck = isFull;
 
     const clozeCount = res.items.filter(i => i.sentence).length;
     __nqState.mode = (res.tier === 2 && clozeCount >= 2) ? 'cloze' : (clozeCount >= 2 ? 'cloze' : 'match');
 
     const modal = document.getElementById('nounQuizModal');
     const srcEl = document.getElementById('nounQuizSourceLabel');
-    if (srcEl) srcEl.textContent = `來源：${res.tierLabel}`;
+    if (srcEl) {
+        srcEl.textContent = isFull
+            ? `來源：${res.tierLabel}`
+            : `來源：${res.tierLabel}・局部練習（${scoped.length}/${fullDeckCards.length} 張，不計入階段達標）`;
+    }
     if (modal) modal.classList.remove('hidden');
 
     __nqStartRound(__nqShuffle(res.items));
@@ -21033,6 +21043,14 @@ async function __nqShowSummary() {
     if (retryBtn) retryBtn.classList.toggle('hidden', __nqState.wrongItems.length === 0);
 
     const deck = (__nqState.deckId && Array.isArray(decks)) ? decks.find(d => d.id === __nqState.deckId) : null;
+    if (deck && __nqState.isFullDeck === false) {
+        if (badgeEl) {
+            badgeEl.textContent = 'ℹ️ 局部練習完成（僅練習所選卡片，不計入階段達標）';
+            badgeEl.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700';
+            badgeEl.classList.remove('hidden');
+        }
+        return;
+    }
     if (deck) {
         const curPhase = Number(deck.learningPhase || 0);
         deck.nounQuizLastScore = pct;
