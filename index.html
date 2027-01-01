@@ -534,6 +534,31 @@
             border-color: #475569 !important;
             color: #e2e8f0 !important;
         }
+        .oral-chunk-btn {
+            background-color: #f3f4f6;
+            border-color: #d1d5db;
+            color: #374151;
+        }
+        .oral-chunk-btn.is-active {
+            background-color: #6d28d9 !important;
+            border-color: #5b21b6 !important;
+            color: #ffffff !important;
+        }
+        .oral-chunk-btn.is-passed:not(.is-active) {
+            background-color: #ecfdf5 !important;
+            border-color: #6ee7b7 !important;
+            color: #047857 !important;
+        }
+        html.dark-mode .oral-chunk-btn {
+            background-color: #0f172a;
+            border-color: #475569;
+            color: #cbd5e1;
+        }
+        html.dark-mode .oral-chunk-btn.is-passed:not(.is-active) {
+            background-color: rgba(6, 78, 59, 0.55) !important;
+            border-color: #34d399 !important;
+            color: #a7f3d0 !important;
+        }
         html.dark-mode .oral-skip-btn {
             background-color: #334155 !important;
             border-color: #475569 !important;
@@ -2252,6 +2277,9 @@
                     <p class="oral-muted text-[11px] text-gray-400 pt-1">再點一次切回中文提示</p>
                 </div>
             </div>
+
+            <!-- 分段跟讀快捷列（長句或有文法分段時自動顯示） -->
+            <div id="oralChunkBar" class="hidden flex flex-wrap items-center justify-center gap-1.5"></div>
 
             <!-- 示範發音快捷列 -->
             <div class="flex items-center justify-center gap-2">
@@ -13743,6 +13771,7 @@ function openPronunciationModal(card) {
     __oralBestSimilarity = 0;
     const bestBadge = document.getElementById('oralBestBadge');
     if (bestBadge) { bestBadge.classList.add('hidden'); bestBadge.textContent = '最佳 0%'; }
+    if (typeof initOralChunkMode === 'function') initOralChunkMode(card);
 
     // 取得 DOM 元素
     const defContainer = document.getElementById('pronounceContentDef');
@@ -14512,12 +14541,119 @@ function __charDiffWordHtml(userWord, correctWord) {
 }
 
 let __oralBestSimilarity = 0;
+let __oralChunks = [];
+let __oralActiveChunkIndex = -1; // -1 = 整句練習
+let __oralPassedChunks = new Set();
+
+function extractOralChunks(card) {
+    if (!card || !card.term) return [];
+    const safeTerm = String(card.term).trim();
+    const ex = String(card.exampleSentence || '').trim();
+    if (ex) {
+        const cleanTermStr = safeTerm.replace(/[\s,，.?!。？！]/g, '').toLowerCase();
+        if (cleanTermStr) {
+            let matched = '';
+            let endIdx = 0;
+            const skipRe = /[\s,，.?!。？！]/;
+            for (let i = 0; i < ex.length; i++) {
+                const ch = ex[i];
+                if (skipRe.test(ch)) {
+                    endIdx = i + 1;
+                    if (matched.length === cleanTermStr.length && /[.?!。？！]/.test(ch)) break;
+                    continue;
+                }
+                if (matched.length >= cleanTermStr.length) break;
+                matched += ch.toLowerCase();
+                endIdx = i + 1;
+            }
+            if (matched === cleanTermStr) {
+                const firstSent = ex.slice(0, endIdx).trim();
+                const parts = firstSent.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+                if (parts.length >= 2) return parts;
+            }
+        }
+    }
+    const words = safeTerm.split(/\s+/).filter(Boolean);
+    if (words.length >= 7) {
+        const size = words.length <= 10 ? Math.ceil(words.length / 2) : 4;
+        const out = [];
+        for (let i = 0; i < words.length; i += size) out.push(words.slice(i, i + size).join(' '));
+        return out.length >= 2 ? out : [];
+    }
+    return [];
+}
+
+function getActiveOralTargetText() {
+    if (__oralActiveChunkIndex >= 0 && __oralChunks[__oralActiveChunkIndex]) {
+        return __oralChunks[__oralActiveChunkIndex];
+    }
+    return (typeof currentPronunciationCard !== 'undefined' && currentPronunciationCard && currentPronunciationCard.term)
+        ? currentPronunciationCard.term
+        : '';
+}
+
+function renderOralChunkBar() {
+    const bar = document.getElementById('oralChunkBar');
+    if (!bar) return;
+    if (!__oralChunks || __oralChunks.length < 2) {
+        bar.innerHTML = '';
+        bar.classList.add('hidden');
+        return;
+    }
+    bar.classList.remove('hidden');
+    const fullActive = __oralActiveChunkIndex === -1;
+    let html = `<button type="button" onclick="selectOralChunk(-1)" class="oral-chunk-btn ${fullActive ? 'is-active' : ''} px-2.5 py-1 rounded-full text-[11px] font-bold border transition">整句</button>`;
+    __oralChunks.forEach((_, idx) => {
+        const isAct = __oralActiveChunkIndex === idx;
+        const isPass = __oralPassedChunks.has(idx);
+        html += `<button type="button" onclick="selectOralChunk(${idx})" class="oral-chunk-btn ${isAct ? 'is-active' : ''} ${isPass ? 'is-passed' : ''} px-2.5 py-1 rounded-full text-[11px] font-bold border transition">${isPass ? '✅ ' : ''}第 ${idx + 1} 段</button>`;
+    });
+    bar.innerHTML = html;
+}
+
+function selectOralChunk(idx, autoSpeak = true) {
+    __oralActiveChunkIndex = (idx >= 0 && idx < __oralChunks.length) ? idx : -1;
+    renderOralChunkBar();
+    const targetWordEl = document.getElementById('pronounceTargetWord');
+    const defEl = document.getElementById('pronounceContentDef');
+    const termEl = document.getElementById('pronounceContentTerm');
+    const statusEl = document.getElementById('pronounceStatus');
+    if (__oralActiveChunkIndex >= 0 && targetWordEl) {
+        if (defEl) defEl.classList.add('hidden');
+        if (termEl) termEl.classList.remove('hidden');
+        targetWordEl.innerHTML = __oralChunks.map((ch, i) => {
+            const safe = String(ch).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return i === __oralActiveChunkIndex
+                ? `<span class="px-1.5 py-0.5 rounded-lg bg-purple-100 text-purple-800 font-extrabold">${safe}</span>`
+                : `<span class="opacity-35">${safe}</span>`;
+        }).join(' ');
+        if (statusEl) {
+            statusEl.innerHTML = `<span class="text-xs font-bold text-purple-600">分段跟讀：請念第 ${__oralActiveChunkIndex + 1} / ${__oralChunks.length} 段</span>`;
+        }
+    } else if (currentPronunciationCard && targetWordEl) {
+        targetWordEl.innerHTML = (typeof formatTermBasedOnExample === 'function')
+            ? formatTermBasedOnExample(currentPronunciationCard.term, currentPronunciationCard.exampleSentence, currentPronunciationCard.phonetics)
+            : currentPronunciationCard.term;
+        if (statusEl) {
+            statusEl.innerHTML = `<span class="text-xs font-medium text-gray-600">點擊下方麥克風，念出完整英文句子</span>`;
+        }
+    }
+    if (autoSpeak) replayCurrentPronunciationTarget(0.85);
+}
+
+function initOralChunkMode(card) {
+    __oralChunks = extractOralChunks(card);
+    __oralActiveChunkIndex = -1;
+    __oralPassedChunks = new Set();
+    renderOralChunkBar();
+}
 
 function replayCurrentPronunciationTarget(rateOverride = 0.75) {
-    if (typeof currentPronunciationCard !== 'undefined' && currentPronunciationCard && typeof speak === 'function') {
+    const txt = getActiveOralTargetText();
+    if (txt && typeof speak === 'function') {
         const base = (typeof getPlayerSpeed === 'function') ? getPlayerSpeed() : 1.0;
         const rate = rateOverride === 1 ? base : Math.max(0.5, Math.min(rateOverride, base));
-        speak(currentPronunciationCard.term, 'en-US', true, rate).catch(() => {});
+        speak(txt, 'en-US', true, rate).catch(() => {});
     }
 }
 
@@ -14542,9 +14678,8 @@ function processTranscript(rawTranscript, isFinalCheck = true) {
             .trim();
     };
 
-    const rawTarget = (typeof currentPronunciationCard !== 'undefined' && currentPronunciationCard && currentPronunciationCard.term)
-        ? currentPronunciationCard.term
-        : targetWordEl.textContent;
+    const activeChunkTarget = (typeof getActiveOralTargetText === 'function') ? getActiveOralTargetText() : '';
+    const rawTarget = activeChunkTarget || targetWordEl.textContent;
     const transcript = String(rawTranscript || '').trim();
     const cleanTargetStr = cleanForComparison(rawTarget);
     const cleanTranscript = cleanForComparison(transcript);
@@ -14572,6 +14707,22 @@ function processTranscript(rawTranscript, isFinalCheck = true) {
     if (similarity >= PASS_THRESHOLD) {
         if (typeof recognition !== 'undefined' && recognition) {
             try { recognition.stop(); } catch(e){}
+        }
+        if (__oralActiveChunkIndex >= 0 && __oralChunks.length >= 2) {
+            __oralPassedChunks.add(__oralActiveChunkIndex);
+            const nextIdx = __oralChunks.findIndex((_, i) => !__oralPassedChunks.has(i));
+            if (nextIdx >= 0) {
+                selectOralChunk(nextIdx, false);
+                if (statusEl) {
+                    statusEl.innerHTML = `<div class="text-xs font-bold text-emerald-600">✅ 通過（${similarityPercent}%）！接著請念第 ${nextIdx + 1} 段</div>`;
+                }
+            } else {
+                selectOralChunk(-1, false);
+                if (statusEl) {
+                    statusEl.innerHTML = `<div class="text-xs font-bold text-emerald-600">🎉 全部段落通過！現在試著念一次整句</div>`;
+                }
+            }
+            return;
         }
         handlePronunciationSuccess();
         return;
