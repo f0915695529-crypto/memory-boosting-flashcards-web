@@ -2644,7 +2644,7 @@
 
             <div class="mt-2.5 px-1 flex items-center justify-between text-[11px] text-gray-400">
                 <span>Memory-Boosting Flashcards</span>
-                <span class="font-mono">v1.10</span>
+                <span class="font-mono">v1.11</span>
             </div>
         </div>
     </div>
@@ -9553,12 +9553,12 @@ function renderCardList() {
         const showCardNqBadge = !!(deck && curDeckPhaseForNq > 0 && deck.requireNounQuiz);
         const cardNqPassed = showCardNqBadge && Number(card.nounQuizPassedPhase) === curDeckPhaseForNq;
         const cardNqBadgeHtml = showCardNqBadge
-            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-lg border text-[11px] font-bold whitespace-nowrap ${cardNqPassed ? 'nq-unified-pill nq-state-pass' : 'nq-unified-pill nq-state-pending'}">${cardNqPassed ? '✅ 快刷已達標' : '⏳ 快刷未達標'}</span>`
+            ? `<div class="nq-unified-pill ${cardNqPassed ? 'nq-state-pass' : 'nq-state-pending'} w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold whitespace-nowrap"><span>${cardNqPassed ? '✅ 快刷已達標' : '⏳ 快刷未達標'}</span></div>`
             : '';
 
         const practiceCountHtml = `
             <div class="mt-2.5 pt-2 border-t border-gray-100/90 space-y-1">
-                ${cardNqBadgeHtml ? `<div class="flex flex-wrap items-center gap-1.5">${cardNqBadgeHtml}</div>` : ''}
+                ${cardNqBadgeHtml}
                 ${spellingRecordBarHtml}
                 ${cardListenHtml}
             </div>
