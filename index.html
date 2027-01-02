@@ -1104,6 +1104,12 @@
             color: #f1f5f9 !important;
             color-scheme: dark;
         }
+        html.dark-mode .card-spell-record-bar {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+        }
+        html.dark-mode .card-spell-record-bar .text-slate-600 { color: #94a3b8 !important; }
+        html.dark-mode .card-spell-record-bar .text-slate-800 { color: #f1f5f9 !important; }
         html.dark-mode .phase-modal-footer {
             background-color: #0f172a !important;
             border-top-color: #334155 !important;
@@ -2628,7 +2634,7 @@
 
             <div class="mt-2.5 px-1 flex items-center justify-between text-[11px] text-gray-400">
                 <span>Memory-Boosting Flashcards</span>
-                <span class="font-mono">v1.06</span>
+                <span class="font-mono">v1.07</span>
             </div>
         </div>
     </div>
@@ -9465,29 +9471,28 @@ function renderCardList() {
         const isCompleted = netCorrectCount >= THRESHOLD_TO_DISPLAY;
         const remainingCount = Math.max(0, THRESHOLD_TO_DISPLAY - netCorrectCount);
         
-        // 狀態標籤 (Badges)
+        // 狀態標籤（統一風格）
         let statusBadgeText;
-        let statusBadgeClasses = 'inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full'; 
+        let statusBadgeState = 'pending';
 
         if (correctCount === 0 && errorCount === 0 && currentPhase > 0) {
-            statusBadgeText = '⏳ 尚未練習';
-            statusBadgeClasses += ' text-red-700 bg-red-100'; 
+            statusBadgeText = '⏳ 拼寫未達標';
+            statusBadgeState = 'pending';
         } else if (isCompleted) {
-            statusBadgeText = `✅ 已達標`; 
-            statusBadgeClasses += ' text-green-700 bg-green-100';
+            statusBadgeText = '✅ 拼寫已達標';
+            statusBadgeState = 'pass';
         } else if (currentPhase === 0) {
-            statusBadgeText = (correctCount === 0 && errorCount === 0) ? '⏳ 尚未學習' : `⏳ 尚需 ${remainingCount} 次`;
-            statusBadgeClasses += ' text-red-700 bg-red-100';
+            statusBadgeText = (correctCount === 0 && errorCount === 0) ? '⏳ 拼寫未達標' : `⏳ 拼寫尚需 ${remainingCount} 次`;
+            statusBadgeState = 'pending';
         } else if (currentPhase === 8) {
-             statusBadgeText = '✅ 完全完成';
-             statusBadgeClasses += ' text-green-700 bg-green-100';
+            statusBadgeText = '✅ 完全完成';
+            statusBadgeState = 'pass';
         } else {
-            statusBadgeText = `⏳ 尚需 ${remainingCount} 次`;
-            statusBadgeClasses += ' text-red-700 bg-red-100';
+            statusBadgeText = `⏳ 拼寫尚需 ${remainingCount} 次`;
+            statusBadgeState = 'pending';
         }
 
-        const statusBadgeHtml = `<span class="${statusBadgeClasses}">${statusBadgeText}</span>`;
-        const thresholdInfoHtml = `<span class="text-xs text-gray-700 mt-1">淨次數: <span class="text-gray-900 font-bold">${netCorrectCount}</span> / 門檻: <span class="text-gray-900 font-bold">${THRESHOLD_TO_DISPLAY}</span></span>`;
+        const statusBadgeHtml = `<span class="nq-unified-pill ${statusBadgeState === 'pass' ? 'nq-state-pass' : 'nq-state-pending'} inline-flex items-center px-2 py-0.5 rounded-lg border text-[11px] font-bold whitespace-nowrap">${statusBadgeText}</span>`;
 
         // 顯示次數邏輯
         let displayCorrect = correctCount;
@@ -9497,9 +9502,14 @@ function renderCardList() {
             displayError = (card.totalErrorCount || 0) + errorCount;
         }
 
-        const detailCountHtml = `
-            <span class="text-xs text-green-600 font-medium mr-2">正確：${displayCorrect} 次</span>
-            <span class="text-xs text-red-600 font-medium">錯誤：${displayError} 次</span>
+        const spellingRecordBarHtml = `
+            <div class="card-spell-record-bar mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px]">
+                <span class="text-slate-600 font-semibold whitespace-nowrap">✍️ 拼寫紀錄：<span class="font-bold text-slate-800">${netCorrectCount}</span> / 門檻 <span class="font-bold text-slate-800">${THRESHOLD_TO_DISPLAY}</span></span>
+                <span class="flex items-center gap-2 font-semibold whitespace-nowrap">
+                    <span class="text-emerald-600">正確 ${displayCorrect} 次</span>
+                    <span class="text-rose-600">錯誤 ${displayError} 次</span>
+                </span>
+            </div>
         `;
 
         const cardReqSec = (typeof getRequiredListenSeconds === 'function') ? getRequiredListenSeconds(deck) : 120;
@@ -9528,12 +9538,9 @@ function renderCardList() {
             : '';
 
         const practiceCountHtml = `
-            <div class="mt-2 pt-2 border-t border-gray-100">
-                <div class="flex flex-col md:flex-row md:items-center w-full md:gap-x-4 text-xs sm:text-sm md:text-base">
-                    <div class="flex flex-wrap items-center gap-1.5 mt-1 md:mt-0 text-left md:w-1/3">${statusBadgeHtml}${cardNqBadgeHtml}</div>
-                    <div class="whitespace-nowrap mt-1 md:mt-0 text-left md:w-1/3 md:text-center">${thresholdInfoHtml}</div>
-                    <div class="whitespace-nowrap mt-1 text-left md:w-1/3 md:mt-0 md:text-right">${detailCountHtml}</div>
-                </div>
+            <div class="mt-2.5 pt-2 border-t border-gray-100/90 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">${statusBadgeHtml}${cardNqBadgeHtml}</div>
+                ${spellingRecordBarHtml}
                 ${cardListenHtml}
             </div>
         `;
