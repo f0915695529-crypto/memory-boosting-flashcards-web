@@ -1104,12 +1104,22 @@
             color: #f1f5f9 !important;
             color-scheme: dark;
         }
-        html.dark-mode .card-spell-record-bar {
-            background-color: #0f172a !important;
-            border-color: #334155 !important;
+        html.dark-mode .card-spell-record-bar.card-spell-pending {
+            background-color: rgba(69, 10, 10, 0.55) !important;
+            border-color: rgba(248, 113, 113, 0.55) !important;
         }
-        html.dark-mode .card-spell-record-bar .text-slate-600 { color: #94a3b8 !important; }
-        html.dark-mode .card-spell-record-bar .text-slate-800 { color: #f1f5f9 !important; }
+        html.dark-mode .card-spell-record-bar.card-spell-pending .spell-rec-status {
+            color: #fecaca !important;
+        }
+        html.dark-mode .card-spell-record-bar.nq-state-pass {
+            background-color: rgba(6, 78, 59, 0.55) !important;
+            border-color: rgba(52, 211, 153, 0.55) !important;
+        }
+        html.dark-mode .card-spell-record-bar.nq-state-pass .spell-rec-status {
+            color: #a7f3d0 !important;
+        }
+        html.dark-mode .card-spell-record-bar .spell-rec-meta { color: #cbd5e1 !important; }
+        html.dark-mode .card-spell-record-bar .text-slate-800 { color: #f8fafc !important; }
         html.dark-mode .phase-modal-footer {
             background-color: #0f172a !important;
             border-top-color: #334155 !important;
@@ -2634,7 +2644,7 @@
 
             <div class="mt-2.5 px-1 flex items-center justify-between text-[11px] text-gray-400">
                 <span>Memory-Boosting Flashcards</span>
-                <span class="font-mono">v1.07</span>
+                <span class="font-mono">v1.08</span>
             </div>
         </div>
     </div>
@@ -9502,12 +9512,21 @@ function renderCardList() {
             displayError = (card.totalErrorCount || 0) + errorCount;
         }
 
+        const spellBoxCls = statusBadgeState === 'pass'
+            ? 'nq-state-pass bg-emerald-50 border-emerald-300'
+            : 'card-spell-pending bg-white border-red-300';
+        const spellLabelTxt = statusBadgeState === 'pass'
+            ? '✅ 拼寫已達標'
+            : (correctCount === 0 && errorCount === 0 ? '✍️ 拼寫未達標' : `✍️ 拼寫尚需 ${remainingCount} 次`);
         const spellingRecordBarHtml = `
-            <div class="card-spell-record-bar mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px]">
-                <span class="text-slate-600 font-semibold whitespace-nowrap">✍️ 拼寫紀錄：<span class="font-bold text-slate-800">${netCorrectCount}</span> / 門檻 <span class="font-bold text-slate-800">${THRESHOLD_TO_DISPLAY}</span></span>
+            <div class="card-spell-record-bar ${spellBoxCls} mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold">
+                <span class="flex items-center gap-2 whitespace-nowrap">
+                    <span class="${statusBadgeState === 'pass' ? 'text-emerald-700' : 'text-red-700'} spell-rec-status">${spellLabelTxt}</span>
+                    <span class="spell-rec-meta text-slate-600 font-semibold">門檻: <span class="font-mono font-bold text-slate-800">${THRESHOLD_TO_DISPLAY}</span></span>
+                </span>
                 <span class="flex items-center gap-2 font-semibold whitespace-nowrap">
-                    <span class="text-emerald-600">正確 ${displayCorrect} 次</span>
-                    <span class="text-rose-600">錯誤 ${displayError} 次</span>
+                    <span class="text-emerald-600">正確：${displayCorrect} 次</span>
+                    <span class="text-rose-600">錯誤：${displayError} 次</span>
                 </span>
             </div>
         `;
