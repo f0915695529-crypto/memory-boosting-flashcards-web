@@ -2644,7 +2644,7 @@
 
             <div class="mt-2.5 px-1 flex items-center justify-between text-[11px] text-gray-400">
                 <span>Memory-Boosting Flashcards</span>
-                <span class="font-mono">v1.08</span>
+                <span class="font-mono">v1.09</span>
             </div>
         </div>
     </div>
@@ -9519,10 +9519,10 @@ function renderCardList() {
             ? '✅ 拼寫已達標'
             : (correctCount === 0 && errorCount === 0 ? '✍️ 拼寫未達標' : `✍️ 拼寫尚需 ${remainingCount} 次`);
         const spellingRecordBarHtml = `
-            <div class="card-spell-record-bar ${spellBoxCls} mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold">
+            <div class="card-spell-record-bar nq-unified-pill ${statusBadgeState === 'pass' ? 'nq-state-pass' : 'nq-state-pending'} mt-1.5 w-full flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold">
                 <span class="flex items-center gap-2 whitespace-nowrap">
-                    <span class="${statusBadgeState === 'pass' ? 'text-emerald-700' : 'text-red-700'} spell-rec-status">${spellLabelTxt}</span>
-                    <span class="spell-rec-meta text-slate-600 font-semibold">門檻: <span class="font-mono font-bold text-slate-800">${THRESHOLD_TO_DISPLAY}</span></span>
+                    <span class="spell-rec-status">${spellLabelTxt}</span>
+                    <span class="spell-rec-meta opacity-85 font-semibold">門檻: <span class="font-mono font-bold">${THRESHOLD_TO_DISPLAY}</span></span>
                 </span>
                 <span class="flex items-center gap-2 font-semibold whitespace-nowrap">
                     <span class="text-emerald-600">正確：${displayCorrect} 次</span>
