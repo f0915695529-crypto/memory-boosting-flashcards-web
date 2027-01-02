@@ -2628,7 +2628,7 @@
 
             <div class="mt-2.5 px-1 flex items-center justify-between text-[11px] text-gray-400">
                 <span>Memory-Boosting Flashcards</span>
-                <span class="font-mono">v1.05</span>
+                <span class="font-mono">v1.06</span>
             </div>
         </div>
     </div>
@@ -9520,10 +9520,17 @@ function renderCardList() {
             </div>
         `;
 
+        const curDeckPhaseForNq = deck ? Number(deck.learningPhase || 0) : 0;
+        const showCardNqBadge = !!(deck && curDeckPhaseForNq > 0 && deck.requireNounQuiz);
+        const cardNqPassed = showCardNqBadge && Number(card.nounQuizPassedPhase) === curDeckPhaseForNq;
+        const cardNqBadgeHtml = showCardNqBadge
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-lg border text-[11px] font-bold whitespace-nowrap ${cardNqPassed ? 'nq-unified-pill nq-state-pass' : 'nq-unified-pill nq-state-pending'}">${cardNqPassed ? '✅ 快刷已達標' : '⏳ 快刷未達標'}</span>`
+            : '';
+
         const practiceCountHtml = `
             <div class="mt-2 pt-2 border-t border-gray-100">
                 <div class="flex flex-col md:flex-row md:items-center w-full md:gap-x-4 text-xs sm:text-sm md:text-base">
-                    <div class="whitespace-nowrap mt-1 md:mt-0 text-left md:w-1/3">${statusBadgeHtml}</div>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1 md:mt-0 text-left md:w-1/3">${statusBadgeHtml}${cardNqBadgeHtml}</div>
                     <div class="whitespace-nowrap mt-1 md:mt-0 text-left md:w-1/3 md:text-center">${thresholdInfoHtml}</div>
                     <div class="whitespace-nowrap mt-1 text-left md:w-1/3 md:mt-0 md:text-right">${detailCountHtml}</div>
                 </div>
@@ -20594,7 +20601,14 @@ function getDeckNounQuizState(deck) {
     if (!req && best === null && last === null) return { state: 'hidden', count: extracted.items.length };
     if (req && !hasEnough) return { state: 'skip', count: extracted.items.length, text: '快刷詞數不足略過' };
     if (req && passed) return { state: 'pass', count: extracted.items.length, score: best !== null ? best : lastThisPhase, text: `✅ 快刷已達標${best !== null ? ' ' + best + '%' : ''}` };
-    if (req) return { state: 'pending', count: extracted.items.length, score: lastThisPhase, text: lastThisPhase !== null ? `⏳ 快刷 ${lastThisPhase}% / 80%` : '⏳ 快刷未達標' };
+    if (req) {
+        const deckCards = getDeckAllCardsSafe(deck.id);
+        const passedCards = deckCards.filter(c => Number(c.nounQuizPassedPhase) === curPhase).length;
+        if (deckCards.length > 0 && passedCards > 0) {
+            return { state: 'pending', count: extracted.items.length, score: lastThisPhase, text: `⏳ 快刷 ${passedCards}/${deckCards.length} 張` };
+        }
+        return { state: 'pending', count: extracted.items.length, score: lastThisPhase, text: lastThisPhase !== null ? `⏳ 快刷 ${lastThisPhase}% / 80%` : '⏳ 快刷未達標' };
+    }
     const showScore = best !== null ? best : last;
     return { state: 'info', count: extracted.items.length, score: showScore, text: `📝 快刷最佳 ${showScore}%` };
 }
@@ -20822,7 +20836,8 @@ const __nqState = {
     tier: 1,
     tierLabel: '',
     deckId: null,
-    isFullDeck: true
+    isFullDeck: true,
+    cardStats: {}
 };
 
 function openNounQuizFromStudyModal() {
@@ -20886,6 +20901,7 @@ function __nqStartRound(items) {
     }
     __nqState.queue = q;
     __nqState.wrongItems = [];
+    __nqState.cardStats = {};
     __nqState.idx = 0;
     __nqState.correct = 0;
     __nqState.answered = 0;
@@ -20962,6 +20978,11 @@ function __nqRenderQuestion() {
     const nextBtn = document.getElementById('nounQuizNextBtn');
     if (fb) fb.classList.add('hidden');
     if (nextBtn) nextBtn.classList.add('hidden');
+
+    // 每題一開始自動發音一次
+    if (typeof playNounQuizAudio === 'function') {
+        setTimeout(() => { playNounQuizAudio(); }, 120);
+    }
 }
 
 function playNounQuizAudio() {
@@ -20980,6 +21001,12 @@ function answerNounQuizOption(chosenEn, btnEl) {
     __nqState.answered++;
     if (isCorrect) __nqState.correct++;
     else __nqState.wrongItems.push(item);
+    if (item && item.sourceCardId) {
+        const cid = item.sourceCardId;
+        if (!__nqState.cardStats[cid]) __nqState.cardStats[cid] = { correct: 0, total: 0 };
+        __nqState.cardStats[cid].total++;
+        if (isCorrect) __nqState.cardStats[cid].correct++;
+    }
 
     const optBtns = document.querySelectorAll('#nounQuizOptions .nq-opt');
     optBtns.forEach(b => {
@@ -21008,10 +21035,7 @@ function answerNounQuizOption(chosenEn, btnEl) {
         nextBtn.classList.remove('hidden');
     }
 
-    if (typeof speak === 'function') {
-        const sayText = item.sentence ? `${item.en}. ${item.sentence}` : item.en;
-        speak(sayText, 'en-US', true).catch(() => {});
-    }
+    // 作答結束不再自動發音
 }
 
 function nextNounQuizQuestion() {
@@ -21043,9 +21067,33 @@ async function __nqShowSummary() {
     if (retryBtn) retryBtn.classList.toggle('hidden', __nqState.wrongItems.length === 0);
 
     const deck = (__nqState.deckId && Array.isArray(decks)) ? decks.find(d => d.id === __nqState.deckId) : null;
+    if (deck) {
+        const curPhase = Number(deck.learningPhase || 0);
+        const deckCards = (typeof getDeckAllCardsSafe === 'function') ? getDeckAllCardsSafe(deck.id) : [];
+        let updatedAnyCard = false;
+        const stats = __nqState.cardStats || {};
+        for (const [cid, st] of Object.entries(stats)) {
+            if (!st || st.total <= 0) continue;
+            if ((st.correct / st.total) >= 0.8) {
+                const targetCard = deckCards.find(c => c.id === cid);
+                if (targetCard && Number(targetCard.nounQuizPassedPhase) !== curPhase) {
+                    targetCard.nounQuizPassedPhase = curPhase;
+                    updatedAnyCard = true;
+                }
+            }
+        }
+        if (updatedAnyCard) {
+            if (typeof saveData === 'function') await saveData();
+            if (typeof renderCardList === 'function') renderCardList();
+            if (typeof updateCurrentDeckDisplay === 'function') updateCurrentDeckDisplay();
+            if (typeof renderDeckList === 'function') renderDeckList();
+        }
+    }
     if (deck && __nqState.isFullDeck === false) {
+        const statsCount = Object.keys(__nqState.cardStats || {}).length;
+        const passedInRound = Object.values(__nqState.cardStats || {}).filter(st => st.total > 0 && (st.correct / st.total) >= 0.8).length;
         if (badgeEl) {
-            badgeEl.textContent = 'ℹ️ 局部練習完成（僅練習所選卡片，不計入階段達標）';
+            badgeEl.textContent = `ℹ️ 局部練習完成：本次達標 ${passedInRound}/${statsCount} 張（需刷全部卡片才算整組達標）`;
             badgeEl.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700';
             badgeEl.classList.remove('hidden');
         }
