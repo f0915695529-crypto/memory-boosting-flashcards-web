@@ -2644,7 +2644,7 @@
 
             <div class="mt-2.5 px-1 flex items-center justify-between text-[11px] text-gray-400">
                 <span>Memory-Boosting Flashcards</span>
-                <span class="font-mono">v1.09</span>
+                <span class="font-mono">v1.10</span>
             </div>
         </div>
     </div>
@@ -9558,7 +9558,7 @@ function renderCardList() {
 
         const practiceCountHtml = `
             <div class="mt-2.5 pt-2 border-t border-gray-100/90 space-y-1">
-                <div class="flex flex-wrap items-center gap-1.5">${statusBadgeHtml}${cardNqBadgeHtml}</div>
+                ${cardNqBadgeHtml ? `<div class="flex flex-wrap items-center gap-1.5">${cardNqBadgeHtml}</div>` : ''}
                 ${spellingRecordBarHtml}
                 ${cardListenHtml}
             </div>
